@@ -149,6 +149,47 @@ public sealed class OrphanDetectorTests
         }
     }
 
+    [Fact]
+    public void Does_not_match_a_generic_word_against_an_unrelated_app()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "sweepkit-orphan-generic-" + Guid.NewGuid().ToString("N"));
+        var orphan = Path.Combine(root, "GameSave Manager");
+        Directory.CreateDirectory(orphan);
+        Directory.SetLastWriteTimeUtc(orphan, DateTime.UtcNow.AddDays(-120));
+
+        try
+        {
+            var detector = new OrphanDetector(
+                new NamedProbe("dotnet"),
+                new NamedProbe("Game Bar", "Python Install Manager"));
+
+            var findings = detector.Find([root], OrphanConfidence.Medium);
+
+            Assert.Contains(findings, finding =>
+                finding.Path.EndsWith("GameSave Manager", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private sealed class NamedProbe : IProcessProbe, IInstalledAppProbe
+    {
+        private readonly string[] _names;
+
+        public NamedProbe(params string[] names)
+        {
+            _names = names;
+        }
+
+        public int Count => _names.Length;
+        public IReadOnlyCollection<string> ProcessNames => _names;
+        public IReadOnlyCollection<string> DisplayNames => _names;
+        public bool IsAnyRunning(IEnumerable<string> names) => false;
+        public bool IsAnyInstalled(IEnumerable<string> patterns) => false;
+    }
+
     private sealed class EmptyProbe : IProcessProbe, IInstalledAppProbe
     {
         public int Count => 0;

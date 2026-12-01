@@ -142,9 +142,8 @@ internal static class Render
         }
 
         AnsiConsole.Write(new Panel(
-                "This is a heuristic. A folder with no installed app or running process may still be\n" +
-                "your own data, a game save or a tool you use. Verify each path before deleting.\n" +
-                "Faxina never deletes anything from this command.")
+                "This is a heuristic: some folders may be false positives.\n" +
+                "Verify each path before deleting. This command never deletes anything.")
             .Header("Read-only")
             .Border(BoxBorder.Rounded));
     }

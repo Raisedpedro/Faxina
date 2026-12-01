@@ -25,6 +25,20 @@ public sealed class OrphanDetector
         "ASUS", "Electronic Arts", "4kdownload.com",
     };
 
+    private static readonly HashSet<string> GenericTokens = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "manager", "client", "service", "driver", "update", "setup", "install", "installer",
+        "tools", "tool", "launcher", "studio", "games", "game", "cache", "data", "local",
+        "users", "user", "system", "microsoft", "windows", "python", "software", "runtime",
+        "library", "assistant", "platform", "helper", "apps", "app", "beta", "plus",
+    };
+
+    private static readonly HashSet<string> ShortVendorPrefixes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "amd", "nvidia", "intel", "asus", "msi", "ea", "epic", "gog", "ubisoft",
+        "rockstar", "riot", "valve", "steam", "sony", "asus",
+    };
+
     private readonly IProcessProbe _processes;
     private readonly IInstalledAppProbe _apps;
 
@@ -162,14 +176,24 @@ public sealed class OrphanDetector
             }
 
             // Vendor prefix match: "AMDSoftwareInstaller" -> "AMD Chipset Software".
-            if (known.FirstWord.Length >= 3 && normalized.StartsWith(known.FirstWord, StringComparison.Ordinal))
+            // Generic first words such as "game" must not hide unrelated folders.
+            if (known.FirstWord.Length >= 5 &&
+                normalized.StartsWith(known.FirstWord, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            if (ShortVendorPrefixes.Contains(known.FirstWord) &&
+                normalized.StartsWith(known.FirstWord, StringComparison.Ordinal))
             {
                 return true;
             }
 
             foreach (var token in tokens)
             {
-                if (token.Length >= 5 && known.Normalized.Contains(token, StringComparison.Ordinal))
+                if (token.Length >= 5 &&
+                    !GenericTokens.Contains(token) &&
+                    known.Normalized.Contains(token, StringComparison.Ordinal))
                 {
                     return true;
                 }
