@@ -46,9 +46,23 @@ Windows. Para esses casos existem módulos dedicados, **somente relatório**.
 - `restore` — restauração guiada: lista os itens e abre a Lixeira.
 - `rules` — lista o pacote de regras carregado.
 - `doctor` — ambiente, elevação, apps/processos indexados e saúde das regras.
+- Interface desktop em Avalonia (`Faxina.Gui`) com o mesmo fluxo scan/clean/órfãos/histórico.
 - Saída JSON estável (`--json`) para automação e futuras GUIs.
 - 47 regras conservadoras de fábrica (caches de instalador, navegador/GPU, dev, logs de
   launchers e dados órfãos).
+
+## Interface gráfica
+
+![Faxina GUI](docs/gui.png)
+
+O app Avalonia reutiliza o mesmo motor, pacotes de regras e guarda de segurança da CLI:
+
+```powershell
+dotnet run --project src/Faxina.Gui -c Release
+```
+
+Abas: **Limpeza** (scan + seleção por checkbox + Lixeira), **Órfãos** (somente leitura) e
+**Histórico** (manifestos + abrir Lixeira).
 
 ## Requisitos
 

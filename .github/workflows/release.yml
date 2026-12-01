@@ -22,7 +22,7 @@ jobs:
       - name: Test
         run: dotnet test -c Release
 
-      - name: Publish and package
+      - name: Publish CLI and GUI
         shell: pwsh
         run: |
           dotnet publish src/SweepKit.Cli -c Release -r win-x64 --self-contained true `
@@ -33,9 +33,28 @@ jobs:
             -p:DebugSymbols=false `
             -o out/faxina
 
+          Get-ChildItem out/faxina -Recurse -Filter *.pdb | Remove-Item -Force
           Compress-Archive -Path out/faxina/* -DestinationPath "out/Faxina-${{ github.ref_name }}-win-x64.zip" -Force
-          (Get-FileHash "out/Faxina-${{ github.ref_name }}-win-x64.zip" -Algorithm SHA256).Hash |
-            Out-File out/SHA256SUMS.txt -Encoding ascii
+
+          dotnet publish src/Faxina.Gui -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o out/faxina-gui
+
+          Get-ChildItem out/faxina-gui -Recurse -Filter *.pdb | Remove-Item -Force
+          Compress-Archive -Path out/faxina-gui/* -DestinationPath "out/Faxina-Gui-${{ github.ref_name }}-win-x64.zip" -Force
+
+          $files = @(
+            "out/Faxina-${{ github.ref_name }}-win-x64.zip",
+            "out/Faxina-Gui-${{ github.ref_name }}-win-x64.zip"
+          )
+
+          $files | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash, (Split-Path $_ -Leaf)
+          } | Out-File out/SHA256SUMS.txt -Encoding ascii
 
       - name: Create GitHub release
         shell: pwsh
@@ -44,6 +63,7 @@ jobs:
         run: |
           gh release create "${{ github.ref_name }}" `
             "out/Faxina-${{ github.ref_name }}-win-x64.zip" `
+            "out/Faxina-Gui-${{ github.ref_name }}-win-x64.zip" `
             "out/SHA256SUMS.txt" `
             --title "Faxina ${{ github.ref_name }}" `
             --generate-notes

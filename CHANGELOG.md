@@ -4,6 +4,17 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-01
+
+### Added
+
+- Avalonia desktop GUI (`src/Faxina.Gui`): scan with risk filter, checkbox selection,
+  Recycle Bin cleaning, orphans tab, history tab and a Recycle Bin shortcut. It reuses the
+  same `ScanEngine`, `SafetyGuard` and `ManifestStore` as the CLI.
+- `docs/gui.png` screenshot in both READMEs.
+- Release workflow now publishes both the CLI and GUI self-contained zips plus
+  `SHA256SUMS.txt`.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added
