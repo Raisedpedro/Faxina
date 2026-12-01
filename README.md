@@ -10,7 +10,7 @@ Faxina finds caches, installer leftovers and orphaned app-data folders, shows th
 evidence, and only deletes what you explicitly approve. Deletions always go to the
 Recycle Bin; there is no permanent-delete code path.
 
-> Status: early MVP (`0.5.0`). The rule format and CLI are usable today, but expect
+> Status: early MVP (`0.9.0`). The rule format and CLI are usable today, but expect
 > breaking changes before `1.0`.
 
 ---
@@ -65,6 +65,8 @@ The Avalonia app reuses the same engine, rule packs and safety guard as the CLI:
   use) and the rule description; selecting a row shows full details.
 - **Bulk actions:** mark recommended, clear selection, open folder.
 - **Órfãos** is read-only; **Histórico** lists audit manifests and opens the Recycle Bin.
+
+![Faxina orphans](docs/gui-orphans.png)
 
 ```powershell
 dotnet run --project src/Faxina.Gui -c Release

@@ -4,6 +4,21 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-01
+
+### Added
+
+- New desktop layout: sidebar navigation, summary cards, card-style rows, confidence
+  badges, per-page headers and a details panel.
+- Orphan tab now shows confidence badges, size and reason, plus **Abrir pasta**.
+- `docs/gui-orphans.png` screenshot.
+
+### Fixed
+
+- Orphan detection no longer hides folders when a generic word (`manager`) or a short
+  prefix (`game`) matches an unrelated installed app such as "Python Install Manager" or
+  "Game Bar". Added a regression test (18 tests total).
+
 ## [0.8.2] - 2026-12-01
 
 ### Changed

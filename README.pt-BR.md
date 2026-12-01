@@ -10,7 +10,7 @@ A Faxina encontra caches, sobras de instaladores e pastas de dados órfãs, most
 evidências e só apaga o que você aprovar. Toda exclusão vai para a **Lixeira**; não existe
 caminho de exclusão permanente no código.
 
-> Status: MVP inicial (`0.5.0`). O formato de regras e a CLI já são utilizáveis, mas
+> Status: MVP inicial (`0.9.0`). O formato de regras e a CLI já são utilizáveis, mas
 > espere mudanças antes do `1.0`.
 
 ---
@@ -64,6 +64,8 @@ O app Avalonia reutiliza o mesmo motor, pacotes de regras e guarda de segurança
   em uso) e a descrição da regra; ao selecionar, aparece o detalhe completo.
 - **Ações em lote:** marcar recomendados, desmarcar tudo, abrir pasta.
 - **Órfãos** é somente leitura; **Histórico** lista manifestos e abre a Lixeira.
+
+![Faxina órfãos](docs/gui-orphans.png)
 
 ```powershell
 dotnet run --project src/Faxina.Gui -c Release
