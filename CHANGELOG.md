@@ -4,6 +4,15 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.1] - 2026-12-01
+
+### Fixed
+
+- GUI crashed with `NullReferenceException` in `CleanTemplate` when Avalonia recycled a
+  virtualized row (triggered by scrolling the Clean list). The data template is now
+  null-safe and returns an empty panel for recycled `null` items.
+- Verified with automated scrolling (15 pages down and up) with no new log entries.
+
 ## [0.8.0] - 2026-12-01
 
 ### Fixed

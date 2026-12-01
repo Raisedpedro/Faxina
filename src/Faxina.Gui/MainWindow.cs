@@ -652,8 +652,15 @@ public sealed class MainWindow : Window
         return panel;
     }
 
-    private static Control CleanTemplate(CleanRow row)
+    private static Control CleanTemplate(CleanRow? row)
     {
+        // Avalonia may rebuild a recycled container with a null item while
+        // virtualizing the list. Returning an empty panel prevents a crash.
+        if (row is null)
+        {
+            return new Panel();
+        }
+
         var check = new CheckBox
         {
             VerticalAlignment = VerticalAlignment.Top,
@@ -776,10 +783,10 @@ public sealed class MainWindow : Window
 
         public string Risk => Candidate.Rule.Risk.ToString().ToLowerInvariant();
         public string SizeText => Humanize.Bytes(Candidate.SizeBytes);
-        public string Title => Candidate.Rule.Title;
-        public string Category => Candidate.Rule.Category;
-        public string PathText => Candidate.Path;
-        public string Description => Candidate.Rule.Description;
+        public string Title => Candidate.Rule.Title ?? "";
+        public string Category => Candidate.Rule.Category ?? "General";
+        public string PathText => Candidate.Path ?? "";
+        public string Description => Candidate.Rule.Description ?? "";
 
         public IBrush RiskBrush => Candidate.Rule.Risk switch
         {
