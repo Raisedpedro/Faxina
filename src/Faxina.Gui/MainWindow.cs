@@ -155,8 +155,8 @@ public sealed class MainWindow : Window
 
         var orphanText = new TextBlock
         {
-            Text = "Varredura heurística de AppData/ProgramData. Pode listar saves, ferramentas " +
-                   "portáteis e projetos seus. É só um relatório: nada é apagado por aqui.",
+            Text = "Varredura heurística de AppData/ProgramData. Os resultados são pistas, não prova: " +
+                   "pode haver falsos positivos. É só um relatório — nada é apagado por aqui.",
             Opacity = 0.7,
             FontSize = 12,
             TextWrapping = TextWrapping.Wrap,

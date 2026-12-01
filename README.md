@@ -132,8 +132,8 @@ faxina orphans --min-confidence high --top 30
 ```
 
 The detector normalizes folder names and compares them with installed applications and
-running process names. It is a **lead generator**, not proof: portable tools, game saves
-and your own projects can be flagged. The command never deletes anything.
+running process names. It is a **lead generator**, not proof: some folders may be false
+positives. The command never deletes anything.
 
 ### Clean
 

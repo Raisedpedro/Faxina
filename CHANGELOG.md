@@ -4,6 +4,14 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.2] - 2026-12-01
+
+### Changed
+
+- Simplified the orphan-scan explanation in the GUI and READMEs: removed the over-specific
+  "your projects / game saves" wording. It now says the results are leads and may contain
+  false positives.
+
 ## [0.8.1] - 2026-12-01
 
 ### Fixed

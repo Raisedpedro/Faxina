@@ -132,8 +132,7 @@ faxina orphans --min-confidence high --top 30
 
 O detector normaliza os nomes das pastas e compara com apps instalados (registro clássico
 **e** MSIX/Store) e nomes de processos em execução. É um **gerador de pistas**, não prova:
-ferramentas portáteis, saves de jogos e seus próprios projetos podem aparecer. O comando
-nunca apaga nada.
+pode haver falsos positivos. O comando nunca apaga nada.
 
 ### Limpeza
 
@@ -270,5 +269,5 @@ MIT — veja [LICENSE](LICENSE).
 
 Ferramenta de limpeza mexe em arquivos. O padrão é **somente leitura / dry-run**, e toda
 exclusão vai para a **Lixeira**. Sempre revise a saída de `scan` e `orphans` antes de usar
-`--apply`. Pastas de jogos, projetos pessoais e ferramentas portáteis podem aparecer como
-"órfãs" — o detector é heurístico. Mantenha backup dos seus dados.
+`--apply`. Alguns resultados podem ser falsos positivos — o detector é heurístico. Mantenha
+backup dos seus dados.
