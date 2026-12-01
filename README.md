@@ -47,9 +47,23 @@ Windows components. Those need dedicated, report-only modules (see roadmap).
 - `restore` — guided restore: lists a run's items and opens the Recycle Bin.
 - `rules` — list the loaded rule pack.
 - `doctor` — environment, elevation, indexed apps/processes and rule health.
+- Avalonia desktop GUI (`Faxina.Gui`) with the same scan/clean/orphans/history flow.
 - Stable JSON output (`--json`) for automation and future GUIs.
 - 47 conservative rules out of the box (installer caches, browser/GPU caches,
   dev caches, launcher logs, orphan app data).
+
+## Desktop GUI
+
+![Faxina GUI](docs/gui.png)
+
+The Avalonia app reuses the same engine, rule packs and safety guard as the CLI:
+
+```powershell
+dotnet run --project src/Faxina.Gui -c Release
+```
+
+Tabs: **Limpeza** (scan + checkbox selection + Recycle Bin), **Órfãos** (read-only) and
+**Histórico** (audit manifests + open Recycle Bin).
 
 ## Requirements
 

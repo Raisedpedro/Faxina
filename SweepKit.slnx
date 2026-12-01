@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Faxina.Gui/Faxina.Gui.csproj" />
     <Project Path="src/SweepKit.Cli/SweepKit.Cli.csproj" />
     <Project Path="src/SweepKit.Core/SweepKit.Core.csproj" />
     <Project Path="src/SweepKit.Platform.Windows/SweepKit.Platform.Windows.csproj" />
