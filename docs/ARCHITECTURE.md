@@ -37,6 +37,8 @@ Contains no Windows-only API:
 
 - `WindowsProcessProbe` — `Process.GetProcesses()` snapshot.
 - `RegistryInstalledAppProbe` — HKLM/HKCU Uninstall keys (64/32-bit).
+- `MsixInstalledAppProbe` — MSIX/Store packages through WinRT `PackageManager`.
+- `CompositeInstalledAppProbe` — merges registry + MSIX (+ future sources).
 - `WindowsElevation` — administrator check.
 - `ShellTrashService` — `SHFileOperationW` with `FOF_ALLOWUNDO`; no permanent delete.
 - `Drivers.PnputilDriverInspector` — runs `pnputil /enum-drivers` and measures packages.

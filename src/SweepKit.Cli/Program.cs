@@ -6,6 +6,7 @@ using SweepKit.Core;
 using SweepKit.Core.Cleaning;
 using SweepKit.Core.Drivers;
 using SweepKit.Core.Paths;
+using SweepKit.Core.Probes;
 using SweepKit.Core.Reporting;
 using SweepKit.Core.Rules;
 using SweepKit.Core.Safety;
@@ -236,7 +237,7 @@ internal static class App
     private static Runtime CreateRuntime()
     {
         var processes = new WindowsProcessProbe();
-        var apps = new RegistryInstalledAppProbe();
+        var apps = new CompositeInstalledAppProbe(new RegistryInstalledAppProbe(), new MsixInstalledAppProbe());
         var guard = new SafetyGuard();
         var elevated = WindowsElevation.IsElevated;
         return new Runtime(processes, apps, guard, elevated);
@@ -361,7 +362,7 @@ internal static class App
 
     private sealed record Runtime(
         WindowsProcessProbe Processes,
-        RegistryInstalledAppProbe Apps,
+        IInstalledAppProbe Apps,
         SafetyGuard Guard,
         bool IsElevated)
     {

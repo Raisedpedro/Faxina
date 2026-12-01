@@ -4,6 +4,21 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- MSIX / Microsoft Store app probe (WinRT `PackageManager`) merged with the registry
+  probe through `CompositeInstalledAppProbe`. On a test machine the installed-app index
+  grew from 281 to 479 entries, which reduces false positives in `orphans`.
+- `InstalledAppMatcher`, shared by every probe, with accent/case/punctuation-insensitive
+  matching.
+- Brazilian Portuguese README (`README.pt-BR.md`) and a language switcher.
+
+### Changed
+
+- Windows and CLI now target `net10.0-windows10.0.19041.0` to use WinRT projections.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

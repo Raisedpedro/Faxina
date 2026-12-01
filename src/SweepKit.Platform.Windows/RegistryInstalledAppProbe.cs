@@ -27,34 +27,7 @@ public sealed class RegistryInstalledAppProbe : IInstalledAppProbe
     public IReadOnlyCollection<string> DisplayNames => _names.Value;
 
     public bool IsAnyInstalled(IEnumerable<string> patterns)
-    {
-        var normalizedPatterns = patterns
-            .Where(p => !string.IsNullOrWhiteSpace(p))
-            .Select(Normalize)
-            .Where(p => p.Length > 0)
-            .ToArray();
-
-        if (normalizedPatterns.Length == 0)
-        {
-            return false;
-        }
-
-        foreach (var name in DisplayNames)
-        {
-            var normalizedName = Normalize(name);
-            if (normalizedPatterns.Any(pattern =>
-                    normalizedName.Contains(pattern, StringComparison.Ordinal) ||
-                    pattern.Contains(normalizedName, StringComparison.Ordinal)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static string Normalize(string value)
-        => new(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        => InstalledAppMatcher.Matches(DisplayNames, patterns);
 
     private static IReadOnlyCollection<string> LoadNames()
     {

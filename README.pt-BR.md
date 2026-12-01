@@ -1,0 +1,230 @@
+# SweepKit
+
+[English](README.md) | **Português (BR)**
+
+[![ci](https://github.com/Raisedpedro/SweepKit/actions/workflows/ci.yml/badge.svg)](https://github.com/Raisedpedro/SweepKit/actions/workflows/ci.yml)
+
+**Limpeza segura e baseada em regras para Windows — com núcleo portátil.**
+
+O SweepKit encontra caches, sobras de instaladores e pastas de dados órfãs, mostra as
+evidências e só apaga o que você aprovar. Toda exclusão vai para a **Lixeira**; não existe
+caminho de exclusão permanente no código.
+
+> Status: MVP inicial (`0.3.0`). O formato de regras e a CLI já são utilizáveis, mas
+> espere mudanças antes do `1.0`.
+
+---
+
+## Por que outra ferramenta de limpeza?
+
+A maioria dos "limpadores" é opaca ("liberamos 12 GB!") ou perigosa (mexer no registro,
+exclusão recursiva, pastas de anti-cheat). O SweepKit é construído sobre regras rígidas:
+
+1. **Somente leitura por padrão.** `scan` e `orphans` nunca escrevem no disco.
+2. **Dry-run por padrão.** `clean` mostra o que *faria* a menos que você passe `--apply`.
+3. **Somente Lixeira.** Toda exclusão usa a lixeira do sistema (`SHFileOperation` com
+   `FOF_ALLOWUNDO`). Não existe função de exclusão permanente.
+4. **Evidência, não chute.** Cada candidato mostra se o app está instalado e se um
+   processo relacionado está rodando.
+5. **Regras declarativas.** Os caminhos ficam em pacotes JSON, não no código, para serem
+   revisáveis e testáveis.
+6. **Guarda de segurança rígida.** Pastas de sistema, documentos do usuário, raízes de
+   disco e symlinks/junctions são bloqueados antes mesmo de medir o tamanho.
+
+O SweepKit **não** apaga `WinSxS`, `DriverStore`, chaves de registro ou componentes do
+Windows. Para esses casos existem módulos dedicados, **somente relatório**.
+
+## Recursos
+
+- `scan` — transforma pacotes de regras em candidatos concretos e medidos (somente leitura).
+- `orphans` — relatório heurístico das pastas de topo em `%LOCALAPPDATA%`, `%APPDATA%` e
+  `%PROGRAMDATA%` sem app instalado (registro + MSIX/Store) ou processo correspondente.
+- `clean` — plano em dry-run ou remoção para a Lixeira com resultado por item.
+- `drivers` — inventário de drivers somente leitura com detecção de duplicados antigos (pnputil).
+- `winsxs` — relatório do component store (DISM; requer administrador).
+- `rules` — lista o pacote de regras carregado.
+- `doctor` — ambiente, elevação, apps/processos indexados e saúde das regras.
+- Saída JSON estável (`--json`) para automação e futuras GUIs.
+- 29 regras conservadoras de fábrica (caches de instalador, navegador/GPU, dev e dados órfãos).
+
+## Requisitos
+
+- Windows 10/11 (x64, build 19041+)
+- [.NET 10 SDK](https://dotnet.microsoft.com/) para compilar; o binário publicado
+  framework-dependent precisa do runtime .NET 10.
+
+## Compilar
+
+```powershell
+git clone https://github.com/Raisedpedro/SweepKit.git
+cd SweepKit
+dotnet build -c Release
+dotnet test -c Release
+```
+
+Rodar a partir do código:
+
+```powershell
+dotnet run --project src/SweepKit.Cli -c Release -- doctor
+```
+
+Publicar um executável único, framework-dependent:
+
+```powershell
+dotnet publish src/SweepKit.Cli -c Release -r win-x64 --self-contained false -o publish
+.\publish\sweep.exe doctor
+```
+
+## Uso
+
+```text
+sweep scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]
+sweep orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]
+sweep clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]
+sweep drivers [--all] [--provider TEXT] [--json FILE]
+sweep winsxs  [--json FILE]              (requer administrador)
+sweep rules   [--rules DIR]
+sweep doctor  [--rules DIR]
+```
+
+### Scan
+
+```powershell
+sweep scan
+sweep scan --risk safe --json report.json
+sweep scan --only "Dev cache"
+```
+
+`--risk` define o **risco máximo** incluído. `scan` mostra tudo por padrão.
+
+### Órfãos (somente relatório)
+
+```powershell
+sweep orphans --min-confidence high --top 30
+```
+
+O detector normaliza os nomes das pastas e compara com apps instalados (registro clássico
+**e** MSIX/Store) e nomes de processos em execução. É um **gerador de pistas**, não prova:
+ferramentas portáteis, saves de jogos e seus próprios projetos podem aparecer. O comando
+nunca apaga nada.
+
+### Limpeza
+
+```powershell
+sweep clean                      # dry run, apenas regras safe
+sweep clean --risk caution       # inclui regras caution no plano
+sweep clean --apply              # pede confirmação e manda para a Lixeira
+sweep clean --apply --yes        # não interativo (CI / scripts)
+sweep clean --only "Installer cache" --apply
+```
+
+Itens são pulados automaticamente quando:
+
+- um processo relacionado está rodando;
+- a regra exige elevação e o processo não está elevado;
+- a guarda de segurança rejeita o caminho.
+
+### Drivers (somente relatório)
+
+```powershell
+sweep drivers
+sweep drivers --all --provider NVIDIA
+sweep drivers --json drivers.json
+```
+
+Lê `pnputil /enum-drivers`, mede cada pacote em `DriverStore\FileRepository` (melhor
+esforço) e agrupa **duplicados substituídos** por INF original + fornecedor. O parser
+funciona com saída em português e inglês porque não depende dos rótulos dos campos.
+
+O SweepKit nunca remove drivers. Se você decidir remover um, use um terminal elevado:
+
+```powershell
+pnputil /delete-driver oemXX.inf /uninstall
+```
+
+### WinSxS (somente relatório, admin)
+
+```powershell
+sweep winsxs
+sweep winsxs --json winsxs.json
+```
+
+Executa `DISM /Online /Cleanup-Image /AnalyzeComponentStore /English` e interpreta os
+tamanhos, a quantidade de pacotes recuperáveis e a recomendação oficial. Ele **nunca**
+chama `/StartComponentCleanup` nem `/ResetBase`.
+
+### JSON
+
+Todo comando aceita `--json <arquivo>` e grava um documento estável e versionado
+(`kind: scan | clean | orphans | drivers | winsxs`).
+
+## Pacotes de regras
+
+As regras são JSON simples em `rules/windows/*.json`:
+
+```json
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "squirrel-machine-installs",
+      "title": "Squirrel installer cache",
+      "category": "Installer cache",
+      "risk": "safe",
+      "description": "Cached setup packages. Deleting does not uninstall the app.",
+      "paths": ["%PROGRAMDATA%\\SquirrelMachineInstalls"],
+      "detect": {
+        "processes": ["Discord"],
+        "installedAppPatterns": ["Discord"]
+      }
+    }
+  ]
+}
+```
+
+Os caminhos aceitam variáveis `%WINDOWS%` / `$UNIX` e curingas `*` / `?`.
+Veja [docs/RULES.md](docs/RULES.md) para o schema completo (em inglês).
+
+## Modelo de segurança
+
+| Guarda | Comportamento |
+|---|---|
+| Raízes protegidas | `%WINDIR%`, `WindowsApps`, `ProgramData\Microsoft`, `Package Cache`, `SoftwareDistribution`, Documentos/Desktop/Downloads etc. do usuário |
+| Raízes permitidas | `%LOCALAPPDATA%`, `%APPDATA%`, `%PROGRAMDATA%`, `%PROGRAMFILES%`, `%TEMP%` |
+| Raízes de disco | recusadas |
+| Symlinks / junctions | recusados (nunca seguidos) |
+| Processos em execução | candidato pulado |
+| Elevação | regras que exigem admin são puladas quando não elevado |
+| Exclusão | Lixeira via `SHFileOperation` + `FOF_ALLOWUNDO` |
+
+A guarda roda **antes** de medir o tamanho, então uma regra ruim não consegue nem
+percorrer uma árvore protegida.
+
+## Roadmap
+
+- [x] Módulo `drivers` somente relatório (`pnputil /enum-drivers`, duplicados/órfãos)
+- [x] Módulo `winsxs` somente relatório (`DISM /AnalyzeComponentStore`)
+- [x] Probe de apps MSIX / Microsoft Store
+- [ ] Lixeira e probes de pacotes para Linux e macOS (o núcleo já é portátil)
+- [ ] Manifesto de restauração/undo
+- [ ] GUI (Avalonia) em cima do contrato JSON
+- [ ] Empacotamento `winget` / Scoop e releases assinados
+
+## Contribuindo
+
+Issues e PRs são bem-vindos. Leia [CONTRIBUTING.md](CONTRIBUTING.md) e
+[SECURITY.md](SECURITY.md) antes. Novas regras precisam de justificativa e, quando
+possível, um teste.
+
+## Licença
+
+MIT — veja [LICENSE](LICENSE).
+
+---
+
+## Aviso
+
+Ferramenta de limpeza mexe em arquivos. O padrão é **somente leitura / dry-run**, e toda
+exclusão vai para a **Lixeira**. Sempre revise a saída de `scan` e `orphans` antes de usar
+`--apply`. Pastas de jogos, projetos pessoais e ferramentas portáteis podem aparecer como
+"órfãs" — o detector é heurístico. Mantenha backup dos seus dados.

@@ -1,12 +1,16 @@
 # SweepKit
 
+[English](README.md) | [Português (BR)](README.pt-BR.md)
+
+[![ci](https://github.com/Raisedpedro/SweepKit/actions/workflows/ci.yml/badge.svg)](https://github.com/Raisedpedro/SweepKit/actions/workflows/ci.yml)
+
 **Safe, rule-based cleanup for Windows — with a portable core.**
 
 SweepKit finds caches, installer leftovers and orphaned app-data folders, shows the
 evidence, and only deletes what you explicitly approve. Deletions always go to the
 Recycle Bin; there is no permanent-delete code path.
 
-> Status: early MVP (`0.2.0`). The rule format and CLI are usable today, but expect
+> Status: early MVP (`0.3.0`). The rule format and CLI are usable today, but expect
 > breaking changes before `1.0`.
 
 ---
@@ -34,7 +38,8 @@ Windows components. Those need dedicated, report-only modules (see roadmap).
 
 - `scan` — resolve rule packs into concrete, measured candidates (read-only).
 - `orphans` — heuristic report of top-level `%LOCALAPPDATA%`, `%APPDATA%` and
-  `%PROGRAMDATA%` folders with no matching installed app or running process.
+  `%PROGRAMDATA%` folders with no matching installed app (registry + MSIX/Store) or
+  running process.
 - `clean` — dry-run plan or Recycle Bin removal with per-item results.
 - `drivers` — read-only driver inventory with superseded-duplicate detection (pnputil).
 - `winsxs` — read-only component store report (DISM; requires administrator).
@@ -53,7 +58,7 @@ Windows components. Those need dedicated, report-only modules (see roadmap).
 ## Build
 
 ```powershell
-git clone https://github.com/<your-user>/SweepKit.git
+git clone https://github.com/Raisedpedro/SweepKit.git
 cd SweepKit
 dotnet build -c Release
 dotnet test -c Release
@@ -152,7 +157,7 @@ reclaimable package count and the official cleanup recommendation. It **never** 
 ### JSON
 
 Every command accepts `--json <file>` and writes a stable, versioned document
-(`kind: scan | clean | orphans`).
+(`kind: scan | clean | orphans | drivers | winsxs`).
 
 ## Rule packs
 
@@ -200,7 +205,7 @@ tree.
 
 - [x] Report-only `drivers` module (`pnputil /enum-drivers`, duplicate/orphan detection)
 - [x] Report-only `winsxs` module (`DISM /AnalyzeComponentStore`)
-- [ ] MSIX / Microsoft Store app probe
+- [x] MSIX / Microsoft Store app probe
 - [ ] Linux and macOS trash + package probes (portable core is ready)
 - [ ] Restore/undo manifest
 - [ ] GUI (Avalonia) on top of the JSON contract
