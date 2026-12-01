@@ -1,14 +1,18 @@
 ﻿using System.Runtime.InteropServices;
+using System.Text.Json;
 using Spectre.Console;
 using SweepKit.Cli;
 using SweepKit.Core;
 using SweepKit.Core.Cleaning;
+using SweepKit.Core.Drivers;
 using SweepKit.Core.Paths;
 using SweepKit.Core.Reporting;
 using SweepKit.Core.Rules;
 using SweepKit.Core.Safety;
 using SweepKit.Core.Scanning;
 using SweepKit.Platform.Windows;
+using SweepKit.Platform.Windows.Drivers;
+using SweepKit.Platform.Windows.WinSxS;
 
 return await App.RunAsync(args);
 
@@ -31,6 +35,8 @@ internal static class App
                 "scan" => await RunScanAsync(args),
                 "orphans" => await RunOrphansAsync(args),
                 "clean" => await RunCleanAsync(args),
+                "drivers" => await RunDriversAsync(args),
+                "winsxs" => await RunWinsxsAsync(args),
                 "rules" => RunRules(args),
                 "doctor" => RunDoctor(args),
                 _ => Unknown(args.Command),
@@ -145,6 +151,60 @@ internal static class App
         return report.Outcomes.Any(o => o.Success) ? 0 : 1;
     }
 
+    private static async Task<int> RunDriversAsync(Arguments args)
+    {
+        var inspector = new PnputilDriverInspector();
+        var report = await inspector.InspectAsync(args.Get("provider"));
+
+        Render.Drivers(report, args.Flag("all"));
+        WriteJsonObject(args, new
+        {
+            tool = "SweepKit",
+            kind = "drivers",
+            version = typeof(ReportWriter).Assembly.GetName().Version?.ToString(),
+            driverStoreBytes = report.DriverStoreBytes,
+            reclaimableBytes = report.ReclaimableBytes,
+            packages = report.Packages,
+            superseded = report.Superseded,
+            error = report.Error,
+        });
+
+        return report.Error is null ? 0 : 1;
+    }
+
+    private static async Task<int> RunWinsxsAsync(Arguments args)
+    {
+        if (!WindowsElevation.IsElevated)
+        {
+            AnsiConsole.MarkupLine("[yellow]winsxs requires administrator.[/]");
+            AnsiConsole.MarkupLine("Open an elevated terminal (Run as administrator) and run:");
+            AnsiConsole.MarkupLine("  sweep winsxs");
+            return 3;
+        }
+
+        var analyzer = new ComponentStoreAnalyzer();
+        var report = await analyzer.AnalyzeAsync();
+
+        Render.ComponentStore(report);
+        WriteJsonObject(args, new
+        {
+            tool = "SweepKit",
+            kind = "winsxs",
+            version = typeof(ReportWriter).Assembly.GetName().Version?.ToString(),
+            explorerReportedMb = report.ExplorerReportedMb,
+            actualMb = report.ActualMb,
+            sharedMb = report.SharedMb,
+            backupsMb = report.BackupsMb,
+            cacheMb = report.CacheMb,
+            reclaimablePackages = report.ReclaimablePackages,
+            cleanupRecommended = report.CleanupRecommended,
+            parsed = report.Parsed,
+            exitCode = report.ExitCode,
+        });
+
+        return report.ExitCode == 0 && report.Parsed ? 0 : 1;
+    }
+
     private static int RunRules(Arguments args)
     {
         var (ruleSet, _, _) = LoadRules(args);
@@ -232,6 +292,25 @@ internal static class App
         AnsiConsole.MarkupLine("[green]JSON:[/] " + Markup.Escape(Path.GetFullPath(path)));
     }
 
+    private static void WriteJsonObject(Arguments args, object value)
+    {
+        var path = args.Get("json");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        var full = Path.GetFullPath(path);
+        var directory = Path.GetDirectoryName(full);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        File.WriteAllText(full, JsonSerializer.Serialize(value, ReportWriter.Options));
+        AnsiConsole.MarkupLine("[green]JSON:[/] " + Markup.Escape(full));
+    }
+
     private static RiskLevel ParseRisk(string? value, RiskLevel fallback) => value?.Trim().ToLowerInvariant() switch
     {
         null or "" => fallback,
@@ -267,11 +346,14 @@ internal static class App
         AnsiConsole.WriteLine("  sweep scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]");
         AnsiConsole.WriteLine("  sweep orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]");
         AnsiConsole.WriteLine("  sweep clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]");
+        AnsiConsole.WriteLine("  sweep drivers [--all] [--provider TEXT] [--json FILE]");
+        AnsiConsole.WriteLine("  sweep winsxs  [--json FILE]              (requires administrator)");
         AnsiConsole.WriteLine("  sweep rules   [--rules DIR]");
         AnsiConsole.WriteLine("  sweep doctor  [--rules DIR]");
         AnsiConsole.WriteLine();
         AnsiConsole.WriteLine("Safety:");
         AnsiConsole.WriteLine("  - scan and orphans are read-only.");
+        AnsiConsole.WriteLine("  - drivers and winsxs are read-only reports.");
         AnsiConsole.WriteLine("  - clean is a dry run unless --apply is passed.");
         AnsiConsole.WriteLine("  - deleted items go to the Recycle Bin, never permanent delete.");
         AnsiConsole.WriteLine("  - system folders, documents and reparse points are always blocked.");

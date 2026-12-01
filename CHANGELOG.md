@@ -4,6 +4,16 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-01
+
+### Added
+
+- `sweep drivers` — read-only `pnputil /enum-drivers` inventory with localized-label
+  independent parsing, per-package sizes, superseded-duplicate detection and JSON output.
+- `sweep winsxs` — read-only `DISM /AnalyzeComponentStore /English` report with parsed
+  sizes, reclaimable package count and cleanup recommendation (requires administrator).
+- Portable `PnputilParser` and `ComponentStoreParser` in `SweepKit.Core`, covered by tests.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

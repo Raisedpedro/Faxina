@@ -28,6 +28,8 @@ Contains no Windows-only API:
 - `Scanning.ScanEngine` — turns rules into measured candidates.
 - `Scanning.OrphanDetector` — read-only heuristic for unmatched AppData folders.
 - `Scanning.SizeCalculator` — recursive size, never follows reparse points.
+- `Drivers.PnputilParser` — locale-independent pnputil block parser + duplicate grouping.
+- `WinSxS.ComponentStoreParser` — DISM `/English` report parser.
 - `Cleaning.Cleaner` — risk, process and elevation checks, then `ITrashService`.
 - `Probes` — `IProcessProbe`, `IInstalledAppProbe`, `ITrashService`.
 
@@ -37,6 +39,9 @@ Contains no Windows-only API:
 - `RegistryInstalledAppProbe` — HKLM/HKCU Uninstall keys (64/32-bit).
 - `WindowsElevation` — administrator check.
 - `ShellTrashService` — `SHFileOperationW` with `FOF_ALLOWUNDO`; no permanent delete.
+- `Drivers.PnputilDriverInspector` — runs `pnputil /enum-drivers` and measures packages.
+- `WinSxS.ComponentStoreAnalyzer` — runs `DISM /AnalyzeComponentStore` (read-only).
+- `ProcessRunner` — UTF-8 console runner used by the report modules.
 
 ### `SweepKit.Cli`
 
@@ -65,6 +70,7 @@ rule pack ──► RuleLoader ──► SafetyGuard ──► PathResolver ─�
 4. A candidate whose related process is running is never trashed.
 5. Elevation-only rules are skipped when the process is not elevated.
 6. `scan` and `orphans` contain no write calls (except optional `--json`).
+7. `drivers` and `winsxs` are report-only: no pnputil delete or DISM cleanup call exists.
 
 ## Adding a platform
 

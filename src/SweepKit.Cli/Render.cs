@@ -1,6 +1,8 @@
 using Spectre.Console;
 using SweepKit.Core;
+using SweepKit.Core.Drivers;
 using SweepKit.Core.Scanning;
+using SweepKit.Core.WinSxS;
 
 namespace SweepKit.Cli;
 
@@ -144,6 +146,150 @@ internal static class Render
                 "SweepKit never deletes anything from this command.")
             .Header("Read-only")
             .Border(BoxBorder.Rounded));
+    }
+
+    public static void Drivers(DriverReport report, bool showAll)
+    {
+        AnsiConsole.Write(new Rule("[bold]SweepKit drivers[/]"));
+
+        if (!string.IsNullOrWhiteSpace(report.Error))
+        {
+            AnsiConsole.MarkupLine("[yellow]warning:[/] " + Markup.Escape(report.Error));
+        }
+
+        var providers = report.Packages
+            .Select(package => package.Provider)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+
+        var summary = new Table().Border(TableBorder.Rounded);
+        summary.AddColumn(new TableColumn("Metric"));
+        summary.AddColumn(new TableColumn("Value"));
+        summary.AddRow("Driver packages", report.Packages.Count.ToString());
+        summary.AddRow("Providers", providers.ToString());
+        summary.AddRow("DriverStore size", Humanize.Bytes(report.DriverStoreBytes));
+        summary.AddRow("Superseded groups", report.Superseded.Count.ToString());
+        summary.AddRow("Estimated reclaimable", "[bold]" + Humanize.Bytes(report.ReclaimableBytes) + "[/]");
+        AnsiConsole.Write(summary);
+
+        if (report.Superseded.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[green]No superseded driver duplicates found.[/]");
+        }
+        else
+        {
+            var table = new Table().Border(TableBorder.Rounded).Expand();
+            table.AddColumn(new TableColumn("Provider"));
+            table.AddColumn(new TableColumn("Driver"));
+            table.AddColumn(new TableColumn("Keep"));
+            table.AddColumn(new TableColumn("Old versions"));
+            table.AddColumn(new TableColumn("Reclaimable"));
+
+            foreach (var group in report.Superseded)
+            {
+                table.AddRow(
+                    Markup.Escape(group.Provider),
+                    Markup.Escape(group.OriginalName),
+                    "[green]" + Markup.Escape(group.KeepPublishedName + " " + group.KeepVersion) + "[/]",
+                    Markup.Escape(string.Join(", ", group.OldPackages.Select(package => package.PublishedName + " " + package.Version))),
+                    Humanize.Bytes(group.ReclaimableBytes));
+            }
+
+            AnsiConsole.Write(table);
+        }
+
+        if (showAll)
+        {
+            var all = new Table().Border(TableBorder.Rounded).Expand();
+            all.AddColumn(new TableColumn("Published"));
+            all.AddColumn(new TableColumn("Original"));
+            all.AddColumn(new TableColumn("Provider"));
+            all.AddColumn(new TableColumn("Class"));
+            all.AddColumn(new TableColumn("Version"));
+            all.AddColumn(new TableColumn("Size"));
+
+            foreach (var package in report.Packages.OrderBy(p => p.Provider).ThenBy(p => p.OriginalName))
+            {
+                all.AddRow(
+                    Markup.Escape(package.PublishedName),
+                    Markup.Escape(package.OriginalName),
+                    Markup.Escape(package.Provider),
+                    Markup.Escape(package.ClassName),
+                    Markup.Escape(package.Version),
+                    Humanize.Bytes(package.SizeBytes));
+            }
+
+            AnsiConsole.Write(all);
+        }
+
+        AnsiConsole.Write(new Panel(
+                "Report only: SweepKit never removes drivers automatically.\n" +
+                "If you decide to remove a superseded package, run an elevated terminal:\n" +
+                "  pnputil /delete-driver oemXX.inf /uninstall\n" +
+                "Never delete folders under DriverStore\\FileRepository by hand.")
+            .Header("Read-only")
+            .Border(BoxBorder.Rounded));
+    }
+
+    public static void ComponentStore(ComponentStoreReport report)
+    {
+        AnsiConsole.Write(new Rule("[bold]SweepKit winsxs[/]"));
+
+        if (!report.Parsed)
+        {
+            AnsiConsole.MarkupLine("[yellow]Could not parse the DISM output.[/]");
+            if (report.ExitCode != 0)
+            {
+                AnsiConsole.MarkupLine("[red]DISM exit code:[/] " + report.ExitCode);
+            }
+
+            var raw = string.Join(Environment.NewLine, report.RawOutput
+                .Split('\n')
+                .Select(line => line.TrimEnd())
+                .Take(60));
+
+            AnsiConsole.Write(new Panel(Markup.Escape(raw))
+                .Header("DISM output")
+                .Border(BoxBorder.Rounded));
+
+            return;
+        }
+
+        var table = new Table().Border(TableBorder.Rounded);
+        table.AddColumn(new TableColumn("Metric"));
+        table.AddColumn(new TableColumn("Value"));
+
+        AddMbRow(table, "Explorer reported size", report.ExplorerReportedMb);
+        AddMbRow(table, "Actual component store size", report.ActualMb);
+        AddMbRow(table, "Shared with Windows", report.SharedMb);
+        AddMbRow(table, "Backups and disabled features", report.BackupsMb);
+        AddMbRow(table, "Cache and temporary data", report.CacheMb);
+
+        table.AddRow("Reclaimable packages", report.ReclaimablePackages?.ToString() ?? "unknown");
+        table.AddRow(
+            "Cleanup recommended",
+            report.CleanupRecommended switch
+            {
+                true => "[yellow]Yes[/]",
+                false => "[green]No[/]",
+                _ => "unknown",
+            });
+
+        AnsiConsole.Write(table);
+
+        AnsiConsole.Write(new Panel(
+                "WinSxS is part of Windows. Never delete it manually.\n" +
+                "DISM /StartComponentCleanup /ResetBase can shrink backups, but it also removes\n" +
+                "the ability to uninstall Windows updates. SweepKit only reports; it never cleans WinSxS.")
+            .Header("Read-only")
+            .Border(BoxBorder.Rounded));
+    }
+
+    private static void AddMbRow(Table table, string label, long? megabytes)
+    {
+        table.AddRow(
+            label,
+            megabytes.HasValue ? Humanize.Bytes(megabytes.Value * 1024L * 1024L) : "unknown");
     }
 
     public static void Rules(IReadOnlyList<CleanupRule> rules)

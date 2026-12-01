@@ -6,7 +6,7 @@ SweepKit finds caches, installer leftovers and orphaned app-data folders, shows 
 evidence, and only deletes what you explicitly approve. Deletions always go to the
 Recycle Bin; there is no permanent-delete code path.
 
-> Status: early MVP (`0.1.0`). The rule format and CLI are usable today, but expect
+> Status: early MVP (`0.2.0`). The rule format and CLI are usable today, but expect
 > breaking changes before `1.0`.
 
 ---
@@ -36,6 +36,8 @@ Windows components. Those need dedicated, report-only modules (see roadmap).
 - `orphans` — heuristic report of top-level `%LOCALAPPDATA%`, `%APPDATA%` and
   `%PROGRAMDATA%` folders with no matching installed app or running process.
 - `clean` — dry-run plan or Recycle Bin removal with per-item results.
+- `drivers` — read-only driver inventory with superseded-duplicate detection (pnputil).
+- `winsxs` — read-only component store report (DISM; requires administrator).
 - `rules` — list the loaded rule pack.
 - `doctor` — environment, elevation, indexed apps/processes and rule health.
 - Stable JSON output (`--json`) for automation and future GUIs.
@@ -76,6 +78,8 @@ dotnet publish src/SweepKit.Cli -c Release -r win-x64 --self-contained false -o 
 sweep scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]
 sweep orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]
 sweep clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]
+sweep drivers [--all] [--provider TEXT] [--json FILE]
+sweep winsxs  [--json FILE]              (requires administrator)
 sweep rules   [--rules DIR]
 sweep doctor  [--rules DIR]
 ```
@@ -115,6 +119,35 @@ Items are skipped automatically when:
 - a related process is running;
 - the rule requires elevation and the process is not elevated;
 - the safety guard rejects the path.
+
+### Drivers (report only)
+
+```powershell
+sweep drivers
+sweep drivers --all --provider NVIDIA
+sweep drivers --json drivers.json
+```
+
+Reads `pnputil /enum-drivers`, measures each package in `DriverStore\FileRepository`
+(best effort) and groups **superseded duplicates** by original INF + provider. The parser
+works with both English and Portuguese output because it does not rely on field labels.
+
+SweepKit never removes drivers. If you decide to remove one, run an elevated terminal:
+
+```powershell
+pnputil /delete-driver oemXX.inf /uninstall
+```
+
+### WinSxS (report only, admin)
+
+```powershell
+sweep winsxs
+sweep winsxs --json winsxs.json
+```
+
+Runs `DISM /Online /Cleanup-Image /AnalyzeComponentStore /English` and parses the sizes,
+reclaimable package count and the official cleanup recommendation. It **never** calls
+`/StartComponentCleanup` or `/ResetBase`.
 
 ### JSON
 
@@ -165,8 +198,8 @@ tree.
 
 ## Roadmap
 
-- [ ] Report-only `drivers` module (`pnputil /enum-drivers`, duplicate/orphan detection)
-- [ ] Report-only `winsxs` module (`DISM /AnalyzeComponentStore`)
+- [x] Report-only `drivers` module (`pnputil /enum-drivers`, duplicate/orphan detection)
+- [x] Report-only `winsxs` module (`DISM /AnalyzeComponentStore`)
 - [ ] MSIX / Microsoft Store app probe
 - [ ] Linux and macOS trash + package probes (portable core is ready)
 - [ ] Restore/undo manifest
