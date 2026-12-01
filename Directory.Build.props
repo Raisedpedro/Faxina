@@ -4,9 +4,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
-    <Version>0.3.0</Version>
-    <Authors>SweepKit contributors</Authors>
+    <Version>0.4.0</Version>
+    <Authors>Faxina contributors</Authors>
     <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/Raisedpedro/Faxina</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Raisedpedro/Faxina</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 </Project>

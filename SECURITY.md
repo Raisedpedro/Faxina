@@ -1,6 +1,6 @@
 # Security policy
 
-SweepKit deletes files by design. A bug here can destroy user data, so security and
+Faxina deletes files by design. A bug here can destroy user data, so security and
 safety reports are treated as high priority.
 
 ## Reporting

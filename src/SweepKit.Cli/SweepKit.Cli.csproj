@@ -3,8 +3,11 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-    <AssemblyName>sweep</AssemblyName>
+    <AssemblyName>faxina</AssemblyName>
     <RootNamespace>SweepKit.Cli</RootNamespace>
+    <Product>Faxina</Product>
+    <AssemblyTitle>Faxina</AssemblyTitle>
+    <Description>Safe, rule-based cleanup for Windows with a portable core and Recycle Bin-only deletion.</Description>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>
   </PropertyGroup>

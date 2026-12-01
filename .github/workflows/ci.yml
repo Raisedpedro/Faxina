@@ -35,6 +35,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sweep-win-x64
+          name: faxina-win-x64
           path: publish
           if-no-files-found: error

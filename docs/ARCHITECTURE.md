@@ -1,6 +1,6 @@
 # Architecture
 
-SweepKit is split into three layers so the cleanup logic can be reused by a future GUI
+Faxina is split into three layers so the cleanup logic can be reused by a future GUI
 or ported to other operating systems.
 
 ```

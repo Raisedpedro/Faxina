@@ -10,7 +10,7 @@ internal static class Render
 {
     public static void Scan(ScanResult result, string rulesDirectory)
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit scan[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina scan[/]"));
 
         AnsiConsole.MarkupLine(
             "OS: [grey]" + Markup.Escape(result.Environment.OsDescription) + "[/]  |  " +
@@ -40,7 +40,7 @@ internal static class Render
 
     public static void CleanPlan(IReadOnlyList<Candidate> candidates, RiskLevel maxRisk)
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit clean (dry run)[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina clean (dry run)[/]"));
 
         if (candidates.Count == 0)
         {
@@ -64,7 +64,7 @@ internal static class Render
 
     public static void CleanReport(CleanReport report)
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit clean[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina clean[/]"));
 
         var table = new Table().Border(TableBorder.Rounded).Expand();
         table.AddColumn(new TableColumn("Result"));
@@ -100,7 +100,7 @@ internal static class Render
 
     public static void Orphans(IReadOnlyList<OrphanFinding> findings, IReadOnlyList<string> roots)
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit orphans[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina orphans[/]"));
         AnsiConsole.MarkupLine(
             "Roots: [grey]" + Markup.Escape(string.Join(", ", roots)) + "[/]");
 
@@ -143,14 +143,14 @@ internal static class Render
         AnsiConsole.Write(new Panel(
                 "This is a heuristic. A folder with no installed app or running process may still be\n" +
                 "your own data, a game save or a tool you use. Verify each path before deleting.\n" +
-                "SweepKit never deletes anything from this command.")
+                "Faxina never deletes anything from this command.")
             .Header("Read-only")
             .Border(BoxBorder.Rounded));
     }
 
     public static void Drivers(DriverReport report, bool showAll)
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit drivers[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina drivers[/]"));
 
         if (!string.IsNullOrWhiteSpace(report.Error))
         {
@@ -223,7 +223,7 @@ internal static class Render
         }
 
         AnsiConsole.Write(new Panel(
-                "Report only: SweepKit never removes drivers automatically.\n" +
+                "Report only: Faxina never removes drivers automatically.\n" +
                 "If you decide to remove a superseded package, run an elevated terminal:\n" +
                 "  pnputil /delete-driver oemXX.inf /uninstall\n" +
                 "Never delete folders under DriverStore\\FileRepository by hand.")
@@ -233,7 +233,7 @@ internal static class Render
 
     public static void ComponentStore(ComponentStoreReport report)
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit winsxs[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina winsxs[/]"));
 
         if (!report.Parsed)
         {
@@ -280,7 +280,7 @@ internal static class Render
         AnsiConsole.Write(new Panel(
                 "WinSxS is part of Windows. Never delete it manually.\n" +
                 "DISM /StartComponentCleanup /ResetBase can shrink backups, but it also removes\n" +
-                "the ability to uninstall Windows updates. SweepKit only reports; it never cleans WinSxS.")
+                "the ability to uninstall Windows updates. Faxina only reports; it never cleans WinSxS.")
             .Header("Read-only")
             .Border(BoxBorder.Rounded));
     }
@@ -294,7 +294,7 @@ internal static class Render
 
     public static void Rules(IReadOnlyList<CleanupRule> rules)
     {
-        AnsiConsole.Write(new Rule($"[bold]SweepKit rules ({rules.Count})[/]"));
+        AnsiConsole.Write(new Rule($"[bold]Faxina rules ({rules.Count})[/]"));
 
         var table = new Table().Border(TableBorder.Rounded).Expand();
         table.AddColumn(new TableColumn("Id"));
@@ -316,7 +316,7 @@ internal static class Render
 
     public static void Doctor(EnvironmentInfo info)
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit doctor[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina doctor[/]"));
 
         var table = new Table().Border(TableBorder.Rounded);
         table.AddColumn(new TableColumn("Check"));

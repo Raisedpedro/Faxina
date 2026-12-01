@@ -160,7 +160,7 @@ internal static class App
         Render.Drivers(report, args.Flag("all"));
         WriteJsonObject(args, new
         {
-            tool = "SweepKit",
+            tool = "Faxina",
             kind = "drivers",
             version = typeof(ReportWriter).Assembly.GetName().Version?.ToString(),
             driverStoreBytes = report.DriverStoreBytes,
@@ -179,7 +179,7 @@ internal static class App
         {
             AnsiConsole.MarkupLine("[yellow]winsxs requires administrator.[/]");
             AnsiConsole.MarkupLine("Open an elevated terminal (Run as administrator) and run:");
-            AnsiConsole.MarkupLine("  sweep winsxs");
+            AnsiConsole.MarkupLine("  faxina winsxs");
             return 3;
         }
 
@@ -189,7 +189,7 @@ internal static class App
         Render.ComponentStore(report);
         WriteJsonObject(args, new
         {
-            tool = "SweepKit",
+            tool = "Faxina",
             kind = "winsxs",
             version = typeof(ReportWriter).Assembly.GetName().Version?.ToString(),
             explorerReportedMb = report.ExplorerReportedMb,
@@ -340,17 +340,17 @@ internal static class App
 
     private static void Help()
     {
-        AnsiConsole.Write(new Rule("[bold]SweepKit[/]"));
+        AnsiConsole.Write(new Rule("[bold]Faxina[/]"));
         AnsiConsole.WriteLine("Safe, rule-based cleanup for Windows (portable core).");
         AnsiConsole.WriteLine();
         AnsiConsole.WriteLine("Usage:");
-        AnsiConsole.WriteLine("  sweep scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]");
-        AnsiConsole.WriteLine("  sweep orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]");
-        AnsiConsole.WriteLine("  sweep clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]");
-        AnsiConsole.WriteLine("  sweep drivers [--all] [--provider TEXT] [--json FILE]");
-        AnsiConsole.WriteLine("  sweep winsxs  [--json FILE]              (requires administrator)");
-        AnsiConsole.WriteLine("  sweep rules   [--rules DIR]");
-        AnsiConsole.WriteLine("  sweep doctor  [--rules DIR]");
+        AnsiConsole.WriteLine("  faxina scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]");
+        AnsiConsole.WriteLine("  faxina orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]");
+        AnsiConsole.WriteLine("  faxina clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]");
+        AnsiConsole.WriteLine("  faxina drivers [--all] [--provider TEXT] [--json FILE]");
+        AnsiConsole.WriteLine("  faxina winsxs  [--json FILE]              (requires administrator)");
+        AnsiConsole.WriteLine("  faxina rules   [--rules DIR]");
+        AnsiConsole.WriteLine("  faxina doctor  [--rules DIR]");
         AnsiConsole.WriteLine();
         AnsiConsole.WriteLine("Safety:");
         AnsiConsole.WriteLine("  - scan and orphans are read-only.");

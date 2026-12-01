@@ -1,16 +1,16 @@
-# SweepKit
+# Faxina
 
 [English](README.md) | **Português (BR)**
 
-[![ci](https://github.com/Raisedpedro/SweepKit/actions/workflows/ci.yml/badge.svg)](https://github.com/Raisedpedro/SweepKit/actions/workflows/ci.yml)
+[![ci](https://github.com/Raisedpedro/Faxina/actions/workflows/ci.yml/badge.svg)](https://github.com/Raisedpedro/Faxina/actions/workflows/ci.yml)
 
 **Limpeza segura e baseada em regras para Windows — com núcleo portátil.**
 
-O SweepKit encontra caches, sobras de instaladores e pastas de dados órfãs, mostra as
+A Faxina encontra caches, sobras de instaladores e pastas de dados órfãs, mostra as
 evidências e só apaga o que você aprovar. Toda exclusão vai para a **Lixeira**; não existe
 caminho de exclusão permanente no código.
 
-> Status: MVP inicial (`0.3.0`). O formato de regras e a CLI já são utilizáveis, mas
+> Status: MVP inicial (`0.4.0`). O formato de regras e a CLI já são utilizáveis, mas
 > espere mudanças antes do `1.0`.
 
 ---
@@ -18,7 +18,7 @@ caminho de exclusão permanente no código.
 ## Por que outra ferramenta de limpeza?
 
 A maioria dos "limpadores" é opaca ("liberamos 12 GB!") ou perigosa (mexer no registro,
-exclusão recursiva, pastas de anti-cheat). O SweepKit é construído sobre regras rígidas:
+exclusão recursiva, pastas de anti-cheat). A Faxina é construída sobre regras rígidas:
 
 1. **Somente leitura por padrão.** `scan` e `orphans` nunca escrevem no disco.
 2. **Dry-run por padrão.** `clean` mostra o que *faria* a menos que você passe `--apply`.
@@ -31,7 +31,7 @@ exclusão recursiva, pastas de anti-cheat). O SweepKit é construído sobre regr
 6. **Guarda de segurança rígida.** Pastas de sistema, documentos do usuário, raízes de
    disco e symlinks/junctions são bloqueados antes mesmo de medir o tamanho.
 
-O SweepKit **não** apaga `WinSxS`, `DriverStore`, chaves de registro ou componentes do
+A Faxina **não** apaga `WinSxS`, `DriverStore`, chaves de registro ou componentes do
 Windows. Para esses casos existem módulos dedicados, **somente relatório**.
 
 ## Recursos
@@ -56,8 +56,8 @@ Windows. Para esses casos existem módulos dedicados, **somente relatório**.
 ## Compilar
 
 ```powershell
-git clone https://github.com/Raisedpedro/SweepKit.git
-cd SweepKit
+git clone https://github.com/Raisedpedro/Faxina.git
+cd Faxina
 dotnet build -c Release
 dotnet test -c Release
 ```
@@ -72,27 +72,27 @@ Publicar um executável único, framework-dependent:
 
 ```powershell
 dotnet publish src/SweepKit.Cli -c Release -r win-x64 --self-contained false -o publish
-.\publish\sweep.exe doctor
+.\publish\faxina.exe doctor
 ```
 
 ## Uso
 
 ```text
-sweep scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]
-sweep orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]
-sweep clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]
-sweep drivers [--all] [--provider TEXT] [--json FILE]
-sweep winsxs  [--json FILE]              (requer administrador)
-sweep rules   [--rules DIR]
-sweep doctor  [--rules DIR]
+faxina scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]
+faxina orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]
+faxina clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]
+faxina drivers [--all] [--provider TEXT] [--json FILE]
+faxina winsxs  [--json FILE]              (requer administrador)
+faxina rules   [--rules DIR]
+faxina doctor  [--rules DIR]
 ```
 
 ### Scan
 
 ```powershell
-sweep scan
-sweep scan --risk safe --json report.json
-sweep scan --only "Dev cache"
+faxina scan
+faxina scan --risk safe --json report.json
+faxina scan --only "Dev cache"
 ```
 
 `--risk` define o **risco máximo** incluído. `scan` mostra tudo por padrão.
@@ -100,7 +100,7 @@ sweep scan --only "Dev cache"
 ### Órfãos (somente relatório)
 
 ```powershell
-sweep orphans --min-confidence high --top 30
+faxina orphans --min-confidence high --top 30
 ```
 
 O detector normaliza os nomes das pastas e compara com apps instalados (registro clássico
@@ -111,11 +111,11 @@ nunca apaga nada.
 ### Limpeza
 
 ```powershell
-sweep clean                      # dry run, apenas regras safe
-sweep clean --risk caution       # inclui regras caution no plano
-sweep clean --apply              # pede confirmação e manda para a Lixeira
-sweep clean --apply --yes        # não interativo (CI / scripts)
-sweep clean --only "Installer cache" --apply
+faxina clean                      # dry run, apenas regras safe
+faxina clean --risk caution       # inclui regras caution no plano
+faxina clean --apply              # pede confirmação e manda para a Lixeira
+faxina clean --apply --yes        # não interativo (CI / scripts)
+faxina clean --only "Installer cache" --apply
 ```
 
 Itens são pulados automaticamente quando:
@@ -127,16 +127,16 @@ Itens são pulados automaticamente quando:
 ### Drivers (somente relatório)
 
 ```powershell
-sweep drivers
-sweep drivers --all --provider NVIDIA
-sweep drivers --json drivers.json
+faxina drivers
+faxina drivers --all --provider NVIDIA
+faxina drivers --json drivers.json
 ```
 
 Lê `pnputil /enum-drivers`, mede cada pacote em `DriverStore\FileRepository` (melhor
 esforço) e agrupa **duplicados substituídos** por INF original + fornecedor. O parser
 funciona com saída em português e inglês porque não depende dos rótulos dos campos.
 
-O SweepKit nunca remove drivers. Se você decidir remover um, use um terminal elevado:
+A Faxina nunca remove drivers. Se você decidir remover um, use um terminal elevado:
 
 ```powershell
 pnputil /delete-driver oemXX.inf /uninstall
@@ -145,8 +145,8 @@ pnputil /delete-driver oemXX.inf /uninstall
 ### WinSxS (somente relatório, admin)
 
 ```powershell
-sweep winsxs
-sweep winsxs --json winsxs.json
+faxina winsxs
+faxina winsxs --json winsxs.json
 ```
 
 Executa `DISM /Online /Cleanup-Image /AnalyzeComponentStore /English` e interpreta os

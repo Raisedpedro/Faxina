@@ -21,7 +21,7 @@ public static class ReportWriter
     public static void WriteScan(ScanResult result, string path)
         => Write(new
         {
-            tool = "SweepKit",
+            tool = "Faxina",
             kind = "scan",
             version = typeof(ReportWriter).Assembly.GetName().Version?.ToString(),
             result.Environment,
@@ -33,7 +33,7 @@ public static class ReportWriter
     public static void WriteClean(CleanReport report, string path)
         => Write(new
         {
-            tool = "SweepKit",
+            tool = "Faxina",
             kind = "clean",
             version = typeof(ReportWriter).Assembly.GetName().Version?.ToString(),
             report.Environment,
@@ -47,7 +47,7 @@ public static class ReportWriter
     public static void WriteOrphans(IEnumerable<OrphanFinding> findings, string path)
         => Write(new
         {
-            tool = "SweepKit",
+            tool = "Faxina",
             kind = "orphans",
             version = typeof(ReportWriter).Assembly.GetName().Version?.ToString(),
             findings,

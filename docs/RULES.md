@@ -77,5 +77,5 @@ process is not running as administrator, with a clear message.
 - [ ] `risk` reflects real impact.
 - [ ] `paths` use variables instead of hardcoded user names.
 - [ ] `description` explains rebuild/restore behaviour.
-- [ ] Rule was tested with `sweep scan --only <id>`.
+- [ ] Rule was tested with `faxina scan --only <id>`.
 - [ ] No Windows/system paths.
