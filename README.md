@@ -58,12 +58,20 @@ Windows components. Those need dedicated, report-only modules (see roadmap).
 
 The Avalonia app reuses the same engine, rule packs and safety guard as the CLI:
 
+- **Auto-selection:** safe recommended items are checked after a scan.
+- **GPU shaders are opt-in:** D3D/NVIDIA shader caches stay unchecked and show a warning
+  that cleaning forces games to recompile shaders (slower first launch).
+- **Explanations:** every row shows category, size, evidence (app installed / process in
+  use) and the rule description; selecting a row shows full details.
+- **Bulk actions:** mark recommended, clear selection, open folder.
+- **Órfãos** is read-only; **Histórico** lists audit manifests and opens the Recycle Bin.
+
 ```powershell
 dotnet run --project src/Faxina.Gui -c Release
 ```
 
-Tabs: **Limpeza** (scan + checkbox selection + Recycle Bin), **Órfãos** (read-only) and
-**Histórico** (audit manifests + open Recycle Bin).
+If the GUI ever closes unexpectedly, open `%LOCALAPPDATA%\Faxina\logs\gui.log` (button
+**Abrir log** in the Histórico tab).
 
 ## Requirements
 

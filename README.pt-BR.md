@@ -57,12 +57,20 @@ Windows. Para esses casos existem módulos dedicados, **somente relatório**.
 
 O app Avalonia reutiliza o mesmo motor, pacotes de regras e guarda de segurança da CLI:
 
+- **Auto-seleção:** itens seguros recomendados já vêm marcados após o scan.
+- **Shaders de GPU são opcionais:** caches D3D/NVIDIA ficam desmarcados e mostram um aviso
+  de que limpar força os jogos a recompilar shaders (primeira execução mais lenta).
+- **Explicações:** cada linha mostra categoria, tamanho, evidência (app instalado / processo
+  em uso) e a descrição da regra; ao selecionar, aparece o detalhe completo.
+- **Ações em lote:** marcar recomendados, desmarcar tudo, abrir pasta.
+- **Órfãos** é somente leitura; **Histórico** lista manifestos e abre a Lixeira.
+
 ```powershell
 dotnet run --project src/Faxina.Gui -c Release
 ```
 
-Abas: **Limpeza** (scan + seleção por checkbox + Lixeira), **Órfãos** (somente leitura) e
-**Histórico** (manifestos + abrir Lixeira).
+Se a GUI fechar sozinha, veja `%LOCALAPPDATA%\Faxina\logs\gui.log` (botão **Abrir log** na
+aba Histórico).
 
 ## Requisitos
 

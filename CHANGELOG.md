@@ -4,6 +4,25 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-01
+
+### Fixed
+
+- GUI hardening: global unhandled-exception logging, `ShutdownMode.OnMainWindowClose`, and
+  every button handler wrapped with visible error reporting.
+- Unexpected GUI exits now leave a diagnostic trail at `%LOCALAPPDATA%\Faxina\logs\gui.log`
+  (the Histórico tab has an **Abrir log** button).
+
+### Added
+
+- Recommended safe items are **auto-checked** after a scan.
+- GPU shader caches (D3D/NVIDIA) stay **unchecked by default** with an explicit warning that
+  cleaning forces games to recompile shaders (slower first launch).
+- Richer rows: category, size, evidence (app installed / process in use), description and
+  per-item warning; selecting a row shows full rule details.
+- Bulk actions: mark recommended, clear selection, open folder.
+- Updated `docs/gui.png`.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added
