@@ -170,7 +170,8 @@ public sealed class MainWindow : Window
         var orphanList = new ListBox
         {
             ItemsSource = _orphanRows,
-            ItemTemplate = new FuncDataTemplate<OrphanRow>((row, _) => TextRow(row.Display)),
+            ItemTemplate = new FuncDataTemplate<OrphanRow>((row, _) =>
+                row is null ? new Panel() : TextRow(row.Display)),
         };
 
         var orphanTab = new TabItem
@@ -207,7 +208,8 @@ public sealed class MainWindow : Window
         var historyList = new ListBox
         {
             ItemsSource = _historyRows,
-            ItemTemplate = new FuncDataTemplate<HistoryRow>((row, _) => TextRow(row.Display)),
+            ItemTemplate = new FuncDataTemplate<HistoryRow>((row, _) =>
+                row is null ? new Panel() : TextRow(row.Display)),
         };
 
         var historyTab = new TabItem

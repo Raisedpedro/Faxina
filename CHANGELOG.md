@@ -9,8 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 ### Fixed
 
 - GUI crashed with `NullReferenceException` in `CleanTemplate` when Avalonia recycled a
-  virtualized row (triggered by scrolling the Clean list). The data template is now
-  null-safe and returns an empty panel for recycled `null` items.
+  virtualized row (triggered by scrolling the Clean list). The list data templates are now
+  null-safe (Clean, Órfãos and Histórico) and return an empty panel for recycled `null`
+  items.
 - Verified with automated scrolling (15 pages down and up) with no new log entries.
 
 ## [0.8.0] - 2026-12-01
