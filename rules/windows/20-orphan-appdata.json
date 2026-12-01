@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "name": "orphan-appdata",
+  "rules": [
+    {
+      "id": "claude-desktop-data",
+      "title": "Claude Desktop leftover (ProgramData)",
+      "category": "Orphan app data",
+      "risk": "safe",
+      "description": "Logs and service data left by an uninstalled Claude Desktop.",
+      "paths": ["%PROGRAMDATA%\\Claude"],
+      "detect": {
+        "processes": ["claude"],
+        "installedAppPatterns": ["Claude"]
+      }
+    },
+    {
+      "id": "aomei-partition-leftovers",
+      "title": "AOMEI Partition Assistant leftovers",
+      "category": "Orphan app data",
+      "risk": "safe",
+      "description": "Small configuration files left by AOMEI Partition Assistant.",
+      "paths": ["%PROGRAMDATA%\\AOMEIPA"],
+      "detect": {
+        "installedAppPatterns": ["AOMEI"]
+      }
+    },
+    {
+      "id": "reprise-license-leftover",
+      "title": "Reprise license manager leftover",
+      "category": "Orphan app data",
+      "risk": "safe",
+      "description": "Empty folder created by the Reprise license manager used by some installers.",
+      "paths": ["%PROGRAMDATA%\\Reprise"]
+    },
+    {
+      "id": "whesvc-leftover",
+      "title": "Whesvc empty leftover",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "Normally empty folder. Check that no scheduled task named 'WhesvcToast' depends on it before removing.",
+      "paths": ["%PROGRAMDATA%\\Whesvc"]
+    },
+    {
+      "id": "origin-legacy-data",
+      "title": "Origin legacy data (ProgramData)",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "Legacy Origin folders kept by the EA app. May contain local content or cloud-save metadata for EA games; inspect before deleting.",
+      "paths": ["%PROGRAMDATA%\\Origin"],
+      "detect": {
+        "processes": ["EA app", "EADesktop", "Origin"],
+        "installedAppPatterns": ["EA app", "Origin"]
+      }
+    },
+    {
+      "id": "origin-local-cache",
+      "title": "Origin local cache and cloud saves",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "Legacy Origin cache under LocalAppData. The 'Cloud Saves' subfolder may still hold EA game saves.",
+      "paths": ["%LOCALAPPDATA%\\Origin"],
+      "detect": {
+        "processes": ["EA app", "EADesktop", "Origin"],
+        "installedAppPatterns": ["EA app", "Origin"]
+      }
+    },
+    {
+      "id": "playnite-data",
+      "title": "Playnite data",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "User data for Playnite. Contains library configuration if Playnite was used in portable mode.",
+      "paths": ["%LOCALAPPDATA%\\Playnite"],
+      "detect": {
+        "processes": ["Playnite.DesktopApp"],
+        "installedAppPatterns": ["Playnite"]
+      }
+    },
+    {
+      "id": "cursor-compile-cache",
+      "title": "Cursor compile cache",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "Native module compile cache for the Cursor editor. Rebuilt automatically on the next launch.",
+      "paths": ["%LOCALAPPDATA%\\cursor-compile-cache"],
+      "detect": {
+        "processes": ["Cursor"],
+        "installedAppPatterns": ["Cursor"]
+      }
+    },
+    {
+      "id": "abacus-cli-data",
+      "title": "Abacus.AI CLI data",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "Configuration left by the Abacus.AI command-line client.",
+      "paths": ["%APPDATA%\\abacusai-cli-nodejs"],
+      "detect": {
+        "installedAppPatterns": ["Abacus"]
+      }
+    },
+    {
+      "id": "playwright-browsers",
+      "title": "Playwright browser downloads",
+      "category": "Dev cache",
+      "risk": "caution",
+      "description": "Browser binaries downloaded by Playwright. Safe to delete, but tests will re-download them.",
+      "paths": ["%LOCALAPPDATA%\\ms-playwright"]
+    },
+    {
+      "id": "blackmagic-design-leftovers",
+      "title": "Blackmagic Design leftovers (Program Files)",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "Folder left after DaVinci Resolve was uninstalled. Requires elevation.",
+      "paths": ["%PROGRAMFILES%\\Blackmagic Design"],
+      "requiresElevation": true,
+      "detect": {
+        "installedAppPatterns": ["DaVinci Resolve", "Blackmagic"]
+      }
+    },
+    {
+      "id": "riot-vanguard-leftover",
+      "title": "Riot Vanguard leftover",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "Anti-cheat folder. Only remove if Valorant/Riot client is uninstalled and no Riot service is running. Requires elevation.",
+      "paths": ["%PROGRAMFILES%\\Riot Vanguard"],
+      "requiresElevation": true,
+      "detect": {
+        "processes": ["vgc", "vgtray"],
+        "installedAppPatterns": ["Valorant", "Riot"]
+      }
+    },
+    {
+      "id": "ea-games-folder",
+      "title": "EA Games empty folder (Program Files)",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "Usually an empty compatibility folder created by EA installers. Requires elevation.",
+      "paths": ["%PROGRAMFILES%\\EA Games"],
+      "requiresElevation": true,
+      "detect": {
+        "installedAppPatterns": ["EA app", "Electronic Arts"]
+      }
+    },
+    {
+      "id": "vscode-profile-leftover",
+      "title": "VS Code profile leftover",
+      "category": "Orphan app data",
+      "risk": "caution",
+      "description": "VS Code user profile (285 MB on a typical install). Removing it deletes settings and extensions state; only do it if VS Code is uninstalled.",
+      "paths": ["%APPDATA%\\Code"],
+      "detect": {
+        "processes": ["Code"],
+        "installedAppPatterns": ["Visual Studio Code"]
+      }
+    }
+  ]
+}

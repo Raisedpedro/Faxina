@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "system-safe",
+  "rules": [
+    {
+      "id": "windows-error-report-archive",
+      "title": "Windows Error Reporting archive",
+      "category": "Diagnostics",
+      "risk": "safe",
+      "description": "Archived WER reports. Windows recreates the folder when needed.",
+      "paths": [
+        "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
+        "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue"
+      ]
+    },
+    {
+      "id": "inetcache",
+      "title": "Windows Internet cache",
+      "category": "System cache",
+      "risk": "caution",
+      "description": "Legacy WinINet cache used by some desktop apps. Safe, but open apps may need to re-download content.",
+      "paths": ["%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache"]
+    },
+    {
+      "id": "thumbnail-cache",
+      "title": "Explorer thumbnail cache",
+      "category": "System cache",
+      "risk": "caution",
+      "description": "Thumbnail database files. Explorer rebuilds them; deleting while Explorer is running may fail because the files are locked.",
+      "paths": ["%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"]
+    }
+  ]
+}

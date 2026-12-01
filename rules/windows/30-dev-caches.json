@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "name": "dev-caches",
+  "rules": [
+    {
+      "id": "npm-cache",
+      "title": "npm cache",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "Download cache for npm. Rebuilt on demand; does not remove installed packages.",
+      "paths": ["%LOCALAPPDATA%\\npm-cache"],
+      "detect": {
+        "installedAppPatterns": ["Node.js", "npm"]
+      }
+    },
+    {
+      "id": "pip-cache",
+      "title": "pip cache",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "Download cache for pip. Rebuilt on demand; does not remove installed Python packages.",
+      "paths": ["%LOCALAPPDATA%\\pip\\cache", "%LOCALAPPDATA%\\pip\\Cache"],
+      "detect": {
+        "installedAppPatterns": ["Python"]
+      }
+    },
+    {
+      "id": "dotnet-nuget-http-cache",
+      "title": "NuGet HTTP cache",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "HTTP cache used by NuGet restore. Rebuilt on demand.",
+      "paths": ["%LOCALAPPDATA%\\NuGet\\v3-cache"],
+      "detect": {
+        "installedAppPatterns": [".NET SDK", "Visual Studio"]
+      }
+    },
+    {
+      "id": "crash-dumps",
+      "title": "User crash dumps",
+      "category": "Diagnostics",
+      "risk": "safe",
+      "description": "Dumps written by crashed applications. Only useful when debugging a crash.",
+      "paths": ["%LOCALAPPDATA%\\CrashDumps"]
+    },
+    {
+      "id": "sentry-crash-reports",
+      "title": "Sentry crash reports",
+      "category": "Diagnostics",
+      "risk": "safe",
+      "description": "Crash reports queued by apps that use the Sentry SDK.",
+      "paths": ["%LOCALAPPDATA%\\Sentry"]
+    },
+    {
+      "id": "d3d-shader-cache",
+      "title": "Direct3D shader cache",
+      "category": "GPU cache",
+      "risk": "safe",
+      "description": "Direct3D shader cache. Games rebuild it automatically; the first launch may be slower.",
+      "paths": ["%LOCALAPPDATA%\\D3DSCache"]
+    },
+    {
+      "id": "nvidia-dx-cache",
+      "title": "NVIDIA DirectX shader cache",
+      "category": "GPU cache",
+      "risk": "safe",
+      "description": "NVIDIA per-user DX shader cache. Rebuilt automatically.",
+      "paths": ["%LOCALAPPDATA%\\NVIDIA\\DXCache"]
+    },
+    {
+      "id": "nvidia-gl-cache",
+      "title": "NVIDIA OpenGL shader cache",
+      "category": "GPU cache",
+      "risk": "safe",
+      "description": "NVIDIA per-user OpenGL shader cache. Rebuilt automatically.",
+      "paths": ["%LOCALAPPDATA%\\NVIDIA\\GLCache"]
+    }
+  ]
+}

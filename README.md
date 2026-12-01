@@ -1,0 +1,193 @@
+# SweepKit
+
+**Safe, rule-based cleanup for Windows — with a portable core.**
+
+SweepKit finds caches, installer leftovers and orphaned app-data folders, shows the
+evidence, and only deletes what you explicitly approve. Deletions always go to the
+Recycle Bin; there is no permanent-delete code path.
+
+> Status: early MVP (`0.1.0`). The rule format and CLI are usable today, but expect
+> breaking changes before `1.0`.
+
+---
+
+## Why another cleanup tool?
+
+Most cleaners are either opaque ("we freed 12 GB!") or dangerous (registry surgery,
+recursive deletes, anti-cheat folders). SweepKit is built around a few hard rules:
+
+1. **Read-only by default.** `scan` and `orphans` never touch the disk.
+2. **Dry-run by default.** `clean` prints what it *would* do unless `--apply` is passed.
+3. **Recycle Bin only.** Every deletion uses the OS trash (`SHFileOperation` with
+   `FOF_ALLOWUNDO`). There is no permanent-delete function.
+4. **Evidence, not guesses.** Each candidate shows whether the app is installed and
+   whether a related process is running.
+5. **Declarative rules.** Paths live in JSON packs, not in code, so they are reviewable
+   and testable.
+6. **Hard safety guard.** System folders, user documents, drive roots and
+   symlinks/junctions are blocked before any size is even measured.
+
+SweepKit deliberately **does not** delete `WinSxS`, `DriverStore`, registry keys or
+Windows components. Those need dedicated, report-only modules (see roadmap).
+
+## Features
+
+- `scan` — resolve rule packs into concrete, measured candidates (read-only).
+- `orphans` — heuristic report of top-level `%LOCALAPPDATA%`, `%APPDATA%` and
+  `%PROGRAMDATA%` folders with no matching installed app or running process.
+- `clean` — dry-run plan or Recycle Bin removal with per-item results.
+- `rules` — list the loaded rule pack.
+- `doctor` — environment, elevation, indexed apps/processes and rule health.
+- Stable JSON output (`--json`) for automation and future GUIs.
+- 29 conservative rules out of the box (installer caches, browser/GPU caches,
+  dev caches, orphan app data).
+
+## Requirements
+
+- Windows 10/11 (x64)
+- [.NET 10 SDK](https://dotnet.microsoft.com/) to build; the published framework-dependent
+  binary needs the .NET 10 runtime.
+
+## Build
+
+```powershell
+git clone https://github.com/<your-user>/SweepKit.git
+cd SweepKit
+dotnet build -c Release
+dotnet test -c Release
+```
+
+Run from source:
+
+```powershell
+dotnet run --project src/SweepKit.Cli -c Release -- doctor
+```
+
+Publish a single-file, framework-dependent executable:
+
+```powershell
+dotnet publish src/SweepKit.Cli -c Release -r win-x64 --self-contained false -o publish
+.\publish\sweep.exe doctor
+```
+
+## Usage
+
+```text
+sweep scan    [--rules DIR] [--risk safe|caution|dangerous] [--only TEXT] [--json FILE]
+sweep orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--json FILE]
+sweep clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]
+sweep rules   [--rules DIR]
+sweep doctor  [--rules DIR]
+```
+
+### Scan
+
+```powershell
+sweep scan
+sweep scan --risk safe --json report.json
+sweep scan --only "Dev cache"
+```
+
+`--risk` sets the **maximum** risk to include. `scan` shows everything by default.
+
+### Orphans (report only)
+
+```powershell
+sweep orphans --min-confidence high --top 30
+```
+
+The detector normalizes folder names and compares them with installed applications and
+running process names. It is a **lead generator**, not proof: portable tools, game saves
+and your own projects can be flagged. The command never deletes anything.
+
+### Clean
+
+```powershell
+sweep clean                      # dry run, safe rules only
+sweep clean --risk caution       # include caution rules in the plan
+sweep clean --apply              # asks for confirmation, then trashes items
+sweep clean --apply --yes        # non-interactive (CI / scripts)
+sweep clean --only "Installer cache" --apply
+```
+
+Items are skipped automatically when:
+
+- a related process is running;
+- the rule requires elevation and the process is not elevated;
+- the safety guard rejects the path.
+
+### JSON
+
+Every command accepts `--json <file>` and writes a stable, versioned document
+(`kind: scan | clean | orphans`).
+
+## Rule packs
+
+Rules are plain JSON in `rules/windows/*.json`:
+
+```json
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "squirrel-machine-installs",
+      "title": "Squirrel installer cache",
+      "category": "Installer cache",
+      "risk": "safe",
+      "description": "Cached setup packages. Deleting does not uninstall the app.",
+      "paths": ["%PROGRAMDATA%\\SquirrelMachineInstalls"],
+      "detect": {
+        "processes": ["Discord"],
+        "installedAppPatterns": ["Discord"]
+      }
+    }
+  ]
+}
+```
+
+Paths support `%WINDOWS%` / `$UNIX` variables and `*` / `?` wildcards.
+See [docs/RULES.md](docs/RULES.md) for the full schema and contribution guidelines.
+
+## Safety model
+
+| Guard | Behaviour |
+|---|---|
+| Protected roots | `%WINDIR%`, `WindowsApps`, `ProgramData\Microsoft`, `Package Cache`, `SoftwareDistribution`, user Documents/Desktop/Downloads/etc. |
+| Allowed roots | `%LOCALAPPDATA%`, `%APPDATA%`, `%PROGRAMDATA%`, `%PROGRAMFILES%`, `%TEMP%` |
+| Drive roots | refused |
+| Symlinks / junctions | refused (never followed) |
+| Running processes | candidate skipped |
+| Elevation | elevation-only rules skipped when not elevated |
+| Deletion | Recycle Bin via `SHFileOperation` + `FOF_ALLOWUNDO` |
+
+The guard runs **before** size measurement, so a bad rule cannot even walk a protected
+tree.
+
+## Roadmap
+
+- [ ] Report-only `drivers` module (`pnputil /enum-drivers`, duplicate/orphan detection)
+- [ ] Report-only `winsxs` module (`DISM /AnalyzeComponentStore`)
+- [ ] MSIX / Microsoft Store app probe
+- [ ] Linux and macOS trash + package probes (portable core is ready)
+- [ ] Restore/undo manifest
+- [ ] GUI (Avalonia) on top of the JSON contract
+- [ ] `winget` / Scoop packaging and signed releases
+
+## Contributing
+
+Issues and PRs are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and
+[SECURITY.md](SECURITY.md) first. New rules must include a justification and, where
+possible, a test.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+## Aviso (PT-BR)
+
+Ferramenta de limpeza mexe em arquivos. O padrão é **somente leitura / dry-run**, e toda
+exclusão vai para a **Lixeira**. Sempre revise a saída de `scan` e `orphans` antes de usar
+`--apply`. Pastas de jogos, projetos pessoais e ferramentas portáteis podem aparecer como
+"órfãs" — o detector é heurístico. Mantenha backup dos seus dados.

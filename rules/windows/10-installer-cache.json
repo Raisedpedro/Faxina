@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "installer-cache",
+  "rules": [
+    {
+      "id": "squirrel-machine-installs",
+      "title": "Squirrel installer cache",
+      "category": "Installer cache",
+      "risk": "safe",
+      "description": "Installers cached by Squirrel-based apps (Discord, Slack). Deleting it does not uninstall the app; it only removes the cached setup package.",
+      "paths": ["%PROGRAMDATA%\\SquirrelMachineInstalls"],
+      "detect": {
+        "processes": ["Discord", "Slack"],
+        "installedAppPatterns": ["Discord", "Slack"]
+      }
+    },
+    {
+      "id": "discord-http-cache",
+      "title": "Discord HTTP/GPU cache",
+      "category": "Browser cache",
+      "risk": "safe",
+      "description": "Discord can rebuild these caches on the next launch. Close Discord before cleaning.",
+      "paths": [
+        "%APPDATA%\\discord\\Cache",
+        "%APPDATA%\\discord\\Code Cache",
+        "%APPDATA%\\discord\\GPUCache"
+      ],
+      "detect": {
+        "processes": ["Discord"],
+        "installedAppPatterns": ["Discord"]
+      }
+    },
+    {
+      "id": "brave-browser-cache",
+      "title": "Brave browser caches",
+      "category": "Browser cache",
+      "risk": "safe",
+      "description": "HTTP/GPU caches for Brave. Close the browser first; profiles, history and passwords are not touched.",
+      "paths": [
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\Default\\Cache",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\Default\\Code Cache",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\Default\\GPUCache"
+      ],
+      "detect": {
+        "processes": ["brave"],
+        "installedAppPatterns": ["Brave"]
+      }
+    },
+    {
+      "id": "edge-browser-cache",
+      "title": "Microsoft Edge caches",
+      "category": "Browser cache",
+      "risk": "safe",
+      "description": "HTTP/GPU caches for Edge. Close the browser first; profiles and history are not touched.",
+      "paths": [
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Default\\Cache",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Default\\Code Cache",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Default\\GPUCache"
+      ],
+      "detect": {
+        "processes": ["msedge"],
+        "installedAppPatterns": ["Microsoft Edge"]
+      }
+    }
+  ]
+}

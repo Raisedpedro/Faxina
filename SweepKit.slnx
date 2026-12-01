@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SweepKit.Cli/SweepKit.Cli.csproj" />
+    <Project Path="src/SweepKit.Core/SweepKit.Core.csproj" />
+    <Project Path="src/SweepKit.Platform.Windows/SweepKit.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SweepKit.Core.Tests/SweepKit.Core.Tests.csproj" />
+  </Folder>
+</Solution>
