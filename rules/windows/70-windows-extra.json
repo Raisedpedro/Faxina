@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "windows-extra",
+  "rules": [
+    {
+      "id": "windows-webcache",
+      "title": "Windows WebCache",
+      "category": "System cache",
+      "risk": "caution",
+      "description": "Legacy WinINet/WebCache database used by some desktop apps. Windows rebuilds it, but open apps may need a restart.",
+      "paths": ["%LOCALAPPDATA%\\Microsoft\\Windows\\WebCache"]
+    }
+  ]
+}

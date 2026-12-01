@@ -4,6 +4,17 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- 18 new rules: Spotify, Slack, Microsoft Teams (classic), VS Code, Cursor, OBS Studio,
+  Chrome, Firefox, Yarn, NVIDIA shader cache, JetBrains indexes, Epic Games, Battle.net,
+  Ubisoft Connect, EA app, GOG Galaxy and Windows WebCache. **47 rules total.**
+- `RulePackTests` validates every shipped JSON pack (no duplicate ids, no empty paths).
+- Tag-triggered release workflow: builds the self-contained zip, writes
+  `SHA256SUMS.txt` and publishes the GitHub release automatically.
+
 ## [0.5.0] - 2026-12-01
 
 ### Added

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "name": "launcher-caches",
+  "rules": [
+    {
+      "id": "epic-webcache",
+      "title": "Epic Games Launcher web cache",
+      "category": "Launcher cache",
+      "risk": "safe",
+      "description": "Chromium cache used by the Epic Games Launcher store page. Games and installs are not touched.",
+      "paths": ["%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache"],
+      "detect": {
+        "processes": ["EpicGamesLauncher"],
+        "installedAppPatterns": ["Epic Games"]
+      }
+    },
+    {
+      "id": "epic-logs",
+      "title": "Epic Games Launcher logs",
+      "category": "Logs",
+      "risk": "safe",
+      "description": "Diagnostic logs written by the Epic Games Launcher.",
+      "paths": ["%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\Logs"],
+      "detect": {
+        "installedAppPatterns": ["Epic Games"]
+      }
+    },
+    {
+      "id": "battlenet-logs",
+      "title": "Battle.net logs",
+      "category": "Logs",
+      "risk": "safe",
+      "description": "Diagnostic logs written by the Battle.net launcher.",
+      "paths": ["%LOCALAPPDATA%\\Battle.net\\Logs"],
+      "detect": {
+        "installedAppPatterns": ["Battle.net"]
+      }
+    },
+    {
+      "id": "ubisoft-connect-logs",
+      "title": "Ubisoft Connect logs",
+      "category": "Logs",
+      "risk": "safe",
+      "description": "Diagnostic logs written by Ubisoft Connect.",
+      "paths": ["%LOCALAPPDATA%\\Ubisoft Game Launcher\\logs"],
+      "detect": {
+        "installedAppPatterns": ["Ubisoft Connect", "Ubisoft Game Launcher"]
+      }
+    },
+    {
+      "id": "ea-desktop-logs",
+      "title": "EA app logs",
+      "category": "Logs",
+      "risk": "safe",
+      "description": "Diagnostic logs written by the EA app. Game installs and cloud saves are not touched.",
+      "paths": ["%LOCALAPPDATA%\\Electronic Arts\\EA Desktop\\Logs"],
+      "detect": {
+        "processes": ["EADesktop"],
+        "installedAppPatterns": ["EA app", "Electronic Arts"]
+      }
+    },
+    {
+      "id": "gog-galaxy-logs",
+      "title": "GOG Galaxy logs",
+      "category": "Logs",
+      "risk": "safe",
+      "description": "Diagnostic logs written by GOG Galaxy.",
+      "paths": ["%LOCALAPPDATA%\\GOG.com\\Galaxy\\logs"],
+      "detect": {
+        "installedAppPatterns": ["GOG Galaxy"]
+      }
+    }
+  ]
+}

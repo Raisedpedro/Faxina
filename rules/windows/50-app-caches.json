@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "name": "app-caches",
+  "rules": [
+    {
+      "id": "spotify-storage-cache",
+      "title": "Spotify storage cache",
+      "category": "App cache",
+      "risk": "safe",
+      "description": "Spotify can rebuild its local storage cache. Playlists and account data are stored elsewhere.",
+      "paths": ["%LOCALAPPDATA%\\Spotify\\Storage"],
+      "detect": {
+        "processes": ["Spotify"],
+        "installedAppPatterns": ["Spotify"]
+      }
+    },
+    {
+      "id": "slack-browser-cache",
+      "title": "Slack cache",
+      "category": "App cache",
+      "risk": "safe",
+      "description": "HTTP/GPU cache for Slack. Messages and workspace data are not touched.",
+      "paths": [
+        "%APPDATA%\\Slack\\Cache",
+        "%APPDATA%\\Slack\\Code Cache",
+        "%APPDATA%\\Slack\\GPUCache"
+      ],
+      "detect": {
+        "processes": ["slack"],
+        "installedAppPatterns": ["Slack"]
+      }
+    },
+    {
+      "id": "teams-classic-cache",
+      "title": "Microsoft Teams (classic) cache",
+      "category": "App cache",
+      "risk": "safe",
+      "description": "Browser caches for the classic Teams client. Chat history stays on the server.",
+      "paths": [
+        "%APPDATA%\\Microsoft\\Teams\\Cache",
+        "%APPDATA%\\Microsoft\\Teams\\Code Cache",
+        "%APPDATA%\\Microsoft\\Teams\\GPUCache"
+      ],
+      "detect": {
+        "processes": ["Teams"],
+        "installedAppPatterns": ["Microsoft Teams"]
+      }
+    },
+    {
+      "id": "vscode-browser-cache",
+      "title": "VS Code browser cache",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "Electron caches for VS Code. Settings, extensions and workspace state are not touched.",
+      "paths": [
+        "%APPDATA%\\Code\\Cache",
+        "%APPDATA%\\Code\\Code Cache",
+        "%APPDATA%\\Code\\GPUCache",
+        "%APPDATA%\\Code\\CachedData"
+      ],
+      "detect": {
+        "processes": ["Code"],
+        "installedAppPatterns": ["Visual Studio Code"]
+      }
+    },
+    {
+      "id": "cursor-browser-cache",
+      "title": "Cursor browser cache",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "Electron caches for the Cursor editor. Settings and extensions are not touched.",
+      "paths": [
+        "%APPDATA%\\Cursor\\Cache",
+        "%APPDATA%\\Cursor\\Code Cache",
+        "%APPDATA%\\Cursor\\GPUCache",
+        "%APPDATA%\\Cursor\\CachedData"
+      ],
+      "detect": {
+        "processes": ["Cursor"],
+        "installedAppPatterns": ["Cursor"]
+      }
+    },
+    {
+      "id": "obs-studio-logs",
+      "title": "OBS Studio logs and crash reports",
+      "category": "Logs",
+      "risk": "safe",
+      "description": "Diagnostic logs written by OBS Studio. Scenes and profiles are stored in a different folder.",
+      "paths": [
+        "%APPDATA%\\obs-studio\\logs",
+        "%APPDATA%\\obs-studio\\crashes"
+      ],
+      "detect": {
+        "processes": ["obs64", "obs32"],
+        "installedAppPatterns": ["OBS Studio"]
+      }
+    },
+    {
+      "id": "chrome-browser-cache",
+      "title": "Google Chrome caches",
+      "category": "Browser cache",
+      "risk": "safe",
+      "description": "HTTP/GPU caches for Chrome. History, cookies and passwords are not touched.",
+      "paths": [
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Cache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Code Cache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\GPUCache"
+      ],
+      "detect": {
+        "processes": ["chrome"],
+        "installedAppPatterns": ["Google Chrome"]
+      }
+    },
+    {
+      "id": "firefox-cache",
+      "title": "Mozilla Firefox cache",
+      "category": "Browser cache",
+      "risk": "safe",
+      "description": "Per-profile cache2 folders. History, cookies and passwords are stored in other files.",
+      "paths": ["%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2"],
+      "detect": {
+        "processes": ["firefox"],
+        "installedAppPatterns": ["Firefox"]
+      }
+    },
+    {
+      "id": "yarn-cache",
+      "title": "Yarn package cache",
+      "category": "Dev cache",
+      "risk": "safe",
+      "description": "Downloaded Yarn packages. Restored on demand; installed projects are not affected.",
+      "paths": ["%LOCALAPPDATA%\\Yarn\\Cache"],
+      "detect": {
+        "installedAppPatterns": ["Yarn"]
+      }
+    },
+    {
+      "id": "nvidia-shader-cache",
+      "title": "NVIDIA shader cache (NVIDIA Corporation)",
+      "category": "GPU cache",
+      "risk": "safe",
+      "description": "NVIDIA per-user shader/installer cache. Rebuilt automatically by the driver.",
+      "paths": ["%LOCALAPPDATA%\\NVIDIA Corporation\\NV_Cache"],
+      "detect": {
+        "installedAppPatterns": ["NVIDIA"]
+      }
+    },
+    {
+      "id": "jetbrains-index-caches",
+      "title": "JetBrains index caches",
+      "category": "Dev cache",
+      "risk": "caution",
+      "description": "Indexes for JetBrains IDEs. Safe to delete, but the next project open will re-index and be slower.",
+      "paths": ["%LOCALAPPDATA%\\JetBrains\\*\\caches"]
+    }
+  ]
+}

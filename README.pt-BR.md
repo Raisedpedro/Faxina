@@ -47,7 +47,8 @@ Windows. Para esses casos existem módulos dedicados, **somente relatório**.
 - `rules` — lista o pacote de regras carregado.
 - `doctor` — ambiente, elevação, apps/processos indexados e saúde das regras.
 - Saída JSON estável (`--json`) para automação e futuras GUIs.
-- 29 regras conservadoras de fábrica (caches de instalador, navegador/GPU, dev e dados órfãos).
+- 47 regras conservadoras de fábrica (caches de instalador, navegador/GPU, dev, logs de
+  launchers e dados órfãos).
 
 ## Requisitos
 

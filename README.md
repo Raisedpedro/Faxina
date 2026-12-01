@@ -48,8 +48,8 @@ Windows components. Those need dedicated, report-only modules (see roadmap).
 - `rules` — list the loaded rule pack.
 - `doctor` — environment, elevation, indexed apps/processes and rule health.
 - Stable JSON output (`--json`) for automation and future GUIs.
-- 29 conservative rules out of the box (installer caches, browser/GPU caches,
-  dev caches, orphan app data).
+- 47 conservative rules out of the box (installer caches, browser/GPU caches,
+  dev caches, launcher logs, orphan app data).
 
 ## Requirements
 

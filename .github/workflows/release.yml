@@ -1,0 +1,49 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Test
+        run: dotnet test -c Release
+
+      - name: Publish and package
+        shell: pwsh
+        run: |
+          dotnet publish src/SweepKit.Cli -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o out/faxina
+
+          Compress-Archive -Path out/faxina/* -DestinationPath "out/Faxina-${{ github.ref_name }}-win-x64.zip" -Force
+          (Get-FileHash "out/Faxina-${{ github.ref_name }}-win-x64.zip" -Algorithm SHA256).Hash |
+            Out-File out/SHA256SUMS.txt -Encoding ascii
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" `
+            "out/Faxina-${{ github.ref_name }}-win-x64.zip" `
+            "out/SHA256SUMS.txt" `
+            --title "Faxina ${{ github.ref_name }}" `
+            --generate-notes
