@@ -1,10 +1,12 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Spectre.Console;
 using SweepKit.Cli;
 using SweepKit.Core;
 using SweepKit.Core.Cleaning;
 using SweepKit.Core.Drivers;
+using SweepKit.Core.History;
 using SweepKit.Core.Paths;
 using SweepKit.Core.Probes;
 using SweepKit.Core.Reporting;
@@ -38,6 +40,8 @@ internal static class App
                 "clean" => await RunCleanAsync(args),
                 "drivers" => await RunDriversAsync(args),
                 "winsxs" => await RunWinsxsAsync(args),
+                "history" => RunHistory(args),
+                "restore" => RunRestore(args),
                 "rules" => RunRules(args),
                 "doctor" => RunDoctor(args),
                 _ => Unknown(args.Command),
@@ -149,7 +153,74 @@ internal static class App
         Render.CleanReport(report);
         WriteJson(args, path => ReportWriter.WriteClean(report, path));
 
+        if (report.Outcomes.Any(outcome => outcome.Success))
+        {
+            var manifestPath = new ManifestStore().Save(
+                report,
+                typeof(ReportWriter).Assembly.GetName().Version?.ToString() ?? "0");
+
+            AnsiConsole.MarkupLine("[grey]History:[/] " + Markup.Escape(manifestPath));
+            AnsiConsole.MarkupLine("[grey]Review/restore later:[/] faxina history | faxina restore --open");
+        }
+
         return report.Outcomes.Any(o => o.Success) ? 0 : 1;
+    }
+
+    private static int RunHistory(Arguments args)
+    {
+        var store = new ManifestStore();
+        var limit = int.TryParse(args.Get("limit"), out var parsed) && parsed > 0 ? parsed : 20;
+        var manifests = store.LoadAll().Take(limit).ToList();
+
+        Render.History(manifests, store.Directory);
+        WriteJsonObject(args, new
+        {
+            tool = "Faxina",
+            kind = "history",
+            directory = store.Directory,
+            manifests,
+        });
+
+        return 0;
+    }
+
+    private static int RunRestore(Arguments args)
+    {
+        var store = new ManifestStore();
+        var requested = args.Positionals.FirstOrDefault() ?? args.Get("id");
+
+        var manifest = string.IsNullOrWhiteSpace(requested) ||
+                       requested.Equals("latest", StringComparison.OrdinalIgnoreCase)
+            ? store.LoadAll().FirstOrDefault()
+            : store.Load(requested);
+
+        if (manifest is null)
+        {
+            AnsiConsole.MarkupLine("[red]No clean manifest found.[/]");
+            AnsiConsole.MarkupLine("[grey]Run 'faxina history' to list recorded runs.[/]");
+            return 1;
+        }
+
+        Render.RestorePlan(manifest);
+
+        if (args.Flag("open"))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", "shell:RecycleBinFolder")
+                {
+                    UseShellExecute = true,
+                });
+                AnsiConsole.MarkupLine("[grey]Recycle Bin opened. Select the item(s) and choose Restore.[/]");
+            }
+            catch (Exception ex)
+            {
+                AnsiConsole.MarkupLine("[red]Could not open Recycle Bin:[/] " + Markup.Escape(ex.Message));
+                return 1;
+            }
+        }
+
+        return 0;
     }
 
     private static async Task<int> RunDriversAsync(Arguments args)
@@ -349,6 +420,8 @@ internal static class App
         AnsiConsole.WriteLine("  faxina clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]");
         AnsiConsole.WriteLine("  faxina drivers [--all] [--provider TEXT] [--json FILE]");
         AnsiConsole.WriteLine("  faxina winsxs  [--json FILE]              (requires administrator)");
+        AnsiConsole.WriteLine("  faxina history [--limit N] [--json FILE]");
+        AnsiConsole.WriteLine("  faxina restore [ID] [--open]");
         AnsiConsole.WriteLine("  faxina rules   [--rules DIR]");
         AnsiConsole.WriteLine("  faxina doctor  [--rules DIR]");
         AnsiConsole.WriteLine();
@@ -356,6 +429,7 @@ internal static class App
         AnsiConsole.WriteLine("  - scan and orphans are read-only.");
         AnsiConsole.WriteLine("  - drivers and winsxs are read-only reports.");
         AnsiConsole.WriteLine("  - clean is a dry run unless --apply is passed.");
+        AnsiConsole.WriteLine("  - every applied clean writes an audit manifest under %LOCALAPPDATA%\\Faxina\\history.");
         AnsiConsole.WriteLine("  - deleted items go to the Recycle Bin, never permanent delete.");
         AnsiConsole.WriteLine("  - system folders, documents and reparse points are always blocked.");
     }

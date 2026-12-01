@@ -31,6 +31,7 @@ Contains no Windows-only API:
 - `Drivers.PnputilParser` — locale-independent pnputil block parser + duplicate grouping.
 - `WinSxS.ComponentStoreParser` — DISM `/English` report parser.
 - `Cleaning.Cleaner` — risk, process and elevation checks, then `ITrashService`.
+- `History.ManifestStore` — audit manifest per applied clean run.
 - `Probes` — `IProcessProbe`, `IInstalledAppProbe`, `ITrashService`.
 
 ### `SweepKit.Platform.Windows`

@@ -10,7 +10,7 @@ Faxina finds caches, installer leftovers and orphaned app-data folders, shows th
 evidence, and only deletes what you explicitly approve. Deletions always go to the
 Recycle Bin; there is no permanent-delete code path.
 
-> Status: early MVP (`0.4.0`). The rule format and CLI are usable today, but expect
+> Status: early MVP (`0.5.0`). The rule format and CLI are usable today, but expect
 > breaking changes before `1.0`.
 
 ---
@@ -43,6 +43,8 @@ Windows components. Those need dedicated, report-only modules (see roadmap).
 - `clean` — dry-run plan or Recycle Bin removal with per-item results.
 - `drivers` — read-only driver inventory with superseded-duplicate detection (pnputil).
 - `winsxs` — read-only component store report (DISM; requires administrator).
+- `history` — audit manifests of every applied clean run.
+- `restore` — guided restore: lists a run's items and opens the Recycle Bin.
 - `rules` — list the loaded rule pack.
 - `doctor` — environment, elevation, indexed apps/processes and rule health.
 - Stable JSON output (`--json`) for automation and future GUIs.
@@ -85,6 +87,8 @@ faxina orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--jso
 faxina clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]
 faxina drivers [--all] [--provider TEXT] [--json FILE]
 faxina winsxs  [--json FILE]              (requires administrator)
+faxina history [--limit N] [--json FILE]
+faxina restore [ID] [--open]
 faxina rules   [--rules DIR]
 faxina doctor  [--rules DIR]
 ```
@@ -154,10 +158,25 @@ Runs `DISM /Online /Cleanup-Image /AnalyzeComponentStore /English` and parses th
 reclaimable package count and the official cleanup recommendation. It **never** calls
 `/StartComponentCleanup` or `/ResetBase`.
 
+### History and guided restore
+
+Every `clean --apply` writes an **audit manifest** to `%LOCALAPPDATA%\Faxina\history`,
+listing what went to the Recycle Bin, its size, rule and timestamp.
+
+```powershell
+faxina history
+faxina restore latest
+faxina restore clean-20261201-120000 --open
+```
+
+`restore` shows the manifest items and, with `--open`, opens the Recycle Bin so you can
+choose **Restore**. Automatic restore through the Shell is **not** performed: Recycle Bin
+verbs are localized and modal and can block the CLI (we tested it).
+
 ### JSON
 
 Every command accepts `--json <file>` and writes a stable, versioned document
-(`kind: scan | clean | orphans | drivers | winsxs`).
+(`kind: scan | clean | orphans | drivers | winsxs | history`).
 
 ## Rule packs
 
@@ -197,6 +216,7 @@ See [docs/RULES.md](docs/RULES.md) for the full schema and contribution guidelin
 | Running processes | candidate skipped |
 | Elevation | elevation-only rules skipped when not elevated |
 | Deletion | Recycle Bin via `SHFileOperation` + `FOF_ALLOWUNDO` |
+| Audit | every applied clean writes a JSON manifest under `%LOCALAPPDATA%\Faxina\history` |
 
 The guard runs **before** size measurement, so a bad rule cannot even walk a protected
 tree.
@@ -207,7 +227,7 @@ tree.
 - [x] Report-only `winsxs` module (`DISM /AnalyzeComponentStore`)
 - [x] MSIX / Microsoft Store app probe
 - [ ] Linux and macOS trash + package probes (portable core is ready)
-- [ ] Restore/undo manifest
+- [x] Restore/undo manifest (guided: audit manifest + Recycle Bin)
 - [ ] GUI (Avalonia) on top of the JSON contract
 - [ ] `winget` / Scoop packaging and signed releases
 

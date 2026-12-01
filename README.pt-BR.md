@@ -10,7 +10,7 @@ A Faxina encontra caches, sobras de instaladores e pastas de dados órfãs, most
 evidências e só apaga o que você aprovar. Toda exclusão vai para a **Lixeira**; não existe
 caminho de exclusão permanente no código.
 
-> Status: MVP inicial (`0.4.0`). O formato de regras e a CLI já são utilizáveis, mas
+> Status: MVP inicial (`0.5.0`). O formato de regras e a CLI já são utilizáveis, mas
 > espere mudanças antes do `1.0`.
 
 ---
@@ -42,6 +42,8 @@ Windows. Para esses casos existem módulos dedicados, **somente relatório**.
 - `clean` — plano em dry-run ou remoção para a Lixeira com resultado por item.
 - `drivers` — inventário de drivers somente leitura com detecção de duplicados antigos (pnputil).
 - `winsxs` — relatório do component store (DISM; requer administrador).
+- `history` — manifestos de auditoria de cada limpeza aplicada.
+- `restore` — restauração guiada: lista os itens e abre a Lixeira.
 - `rules` — lista o pacote de regras carregado.
 - `doctor` — ambiente, elevação, apps/processos indexados e saúde das regras.
 - Saída JSON estável (`--json`) para automação e futuras GUIs.
@@ -83,6 +85,8 @@ faxina orphans [--root PATH] [--min-confidence low|medium|high] [--top N] [--jso
 faxina clean   [--rules DIR] [--risk LEVEL] [--only TEXT] [--apply] [--yes] [--json FILE]
 faxina drivers [--all] [--provider TEXT] [--json FILE]
 faxina winsxs  [--json FILE]              (requer administrador)
+faxina history [--limit N] [--json FILE]
+faxina restore [ID] [--open]
 faxina rules   [--rules DIR]
 faxina doctor  [--rules DIR]
 ```
@@ -153,10 +157,26 @@ Executa `DISM /Online /Cleanup-Image /AnalyzeComponentStore /English` e interpre
 tamanhos, a quantidade de pacotes recuperáveis e a recomendação oficial. Ele **nunca**
 chama `/StartComponentCleanup` nem `/ResetBase`.
 
+### Histórico e restauração guiada
+
+Cada `clean --apply` grava um **manifesto de auditoria** em
+`%LOCALAPPDATA%\Faxina\history`, listando o que foi para a Lixeira, tamanho, regra e
+horário.
+
+```powershell
+faxina history
+faxina restore latest
+faxina restore clean-20261201-120000 --open
+```
+
+`restore` mostra os itens do manifesto e, com `--open`, abre a Lixeira para você escolher
+**Restaurar**. A restauração automática via Shell **não** é feita: os verbos da Lixeira são
+localizados e modais e podem travar a CLI (nós testamos).
+
 ### JSON
 
 Todo comando aceita `--json <arquivo>` e grava um documento estável e versionado
-(`kind: scan | clean | orphans | drivers | winsxs`).
+(`kind: scan | clean | orphans | drivers | winsxs | history`).
 
 ## Pacotes de regras
 
@@ -196,6 +216,7 @@ Veja [docs/RULES.md](docs/RULES.md) para o schema completo (em inglês).
 | Processos em execução | candidato pulado |
 | Elevação | regras que exigem admin são puladas quando não elevado |
 | Exclusão | Lixeira via `SHFileOperation` + `FOF_ALLOWUNDO` |
+| Auditoria | cada limpeza aplicada grava um manifesto JSON em `%LOCALAPPDATA%\Faxina\history` |
 
 A guarda roda **antes** de medir o tamanho, então uma regra ruim não consegue nem
 percorrer uma árvore protegida.
@@ -206,7 +227,7 @@ percorrer uma árvore protegida.
 - [x] Módulo `winsxs` somente relatório (`DISM /AnalyzeComponentStore`)
 - [x] Probe de apps MSIX / Microsoft Store
 - [ ] Lixeira e probes de pacotes para Linux e macOS (o núcleo já é portátil)
-- [ ] Manifesto de restauração/undo
+- [x] Manifesto de restauração/undo (guiado: auditoria + Lixeira)
 - [ ] GUI (Avalonia) em cima do contrato JSON
 - [ ] Empacotamento `winget` / Scoop e releases assinados
 

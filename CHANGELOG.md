@@ -4,6 +4,22 @@ All notable changes to this project will be documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-01
+
+### Added
+
+- Every `clean --apply` now writes an audit manifest to
+  `%LOCALAPPDATA%\Faxina\history` with path, rule, risk, size and result.
+- `faxina history [--limit N] [--json FILE]` lists past clean runs.
+- `faxina restore [ID] [--open]` shows a run's items and opens the Recycle Bin for a
+  guided restore.
+- `ManifestStore` in `SweepKit.Core.History`, covered by tests.
+
+### Notes
+
+- Automatic Recycle Bin restore is intentionally not implemented: Windows exposes
+  localized, modal shell verbs that can block the CLI (verified on pt-BR Windows).
+
 ## [0.4.0] - 2026-12-01
 
 ### Changed

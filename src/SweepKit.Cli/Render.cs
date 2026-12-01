@@ -1,6 +1,7 @@
 using Spectre.Console;
 using SweepKit.Core;
 using SweepKit.Core.Drivers;
+using SweepKit.Core.History;
 using SweepKit.Core.Scanning;
 using SweepKit.Core.WinSxS;
 
@@ -290,6 +291,79 @@ internal static class Render
         table.AddRow(
             label,
             megabytes.HasValue ? Humanize.Bytes(megabytes.Value * 1024L * 1024L) : "unknown");
+    }
+
+    public static void History(IReadOnlyList<CleanManifest> manifests, string directory)
+    {
+        AnsiConsole.Write(new Rule("[bold]Faxina history[/]"));
+        AnsiConsole.MarkupLine("Directory: [grey]" + Markup.Escape(directory) + "[/]");
+
+        if (manifests.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[green]No clean runs recorded yet.[/]");
+            return;
+        }
+
+        var table = new Table().Border(TableBorder.Rounded).Expand();
+        table.AddColumn(new TableColumn("Id"));
+        table.AddColumn(new TableColumn("Date"));
+        table.AddColumn(new TableColumn("Trashed"));
+        table.AddColumn(new TableColumn("Freed"));
+
+        foreach (var manifest in manifests)
+        {
+            table.AddRow(
+                Markup.Escape(manifest.Id),
+                manifest.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                manifest.TrashedCount.ToString(),
+                Humanize.Bytes(manifest.FreedBytes));
+        }
+
+        AnsiConsole.Write(table);
+        AnsiConsole.MarkupLine("[grey]Guided restore:[/] faxina restore <id> --open");
+    }
+
+    public static void RestorePlan(CleanManifest manifest)
+    {
+        AnsiConsole.Write(new Rule("[bold]Faxina restore[/]"));
+
+        var items = manifest.Items.Where(item => item.Success).ToList();
+
+        var summary = new Table().Border(TableBorder.Rounded);
+        summary.AddColumn(new TableColumn("Run"));
+        summary.AddColumn(new TableColumn("Value"));
+        summary.AddRow("Id", Markup.Escape(manifest.Id));
+        summary.AddRow("Date", manifest.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
+        summary.AddRow("Machine", Markup.Escape(manifest.MachineName));
+        summary.AddRow("Trashed items", items.Count.ToString());
+        summary.AddRow("Freed", Humanize.Bytes(manifest.FreedBytes));
+        AnsiConsole.Write(summary);
+
+        if (items.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[yellow]This run has no successfully trashed items.[/]");
+        }
+        else
+        {
+            var table = new Table().Border(TableBorder.Rounded).Expand();
+            table.AddColumn(new TableColumn("Size"));
+            table.AddColumn(new TableColumn("Original path"));
+
+            foreach (var item in items)
+            {
+                table.AddRow(Humanize.Bytes(item.SizeBytes), Markup.Escape(item.Path));
+            }
+
+            AnsiConsole.Write(table);
+        }
+
+        AnsiConsole.Write(new Panel(
+                "Automatic restore is intentionally not performed: Windows exposes localized,\n" +
+                "modal Recycle Bin verbs that can block the CLI (we tested it).\n\n" +
+                "Run `faxina restore <id> --open` to open the Recycle Bin and choose Restore.\n" +
+                "Items are matched by the original paths recorded in this manifest.")
+            .Header("Guided restore")
+            .Border(BoxBorder.Rounded));
     }
 
     public static void Rules(IReadOnlyList<CleanupRule> rules)
